@@ -1,4 +1,4 @@
-// [PLACEHOLDER] All sessions, quotes, metrics and release files are examples.
+// Workshop sample sessions, notes and release files.
 export const views=[
   ["home","⌂","Home"],["builds","▦","Projects & PRs"],["buses","⌁","Schematic & Bus Issues"],
   ["auto","⟳","Automations"],["cad","◇","3D & CAD"],["bench","▤","Workbench Sessions"]
@@ -13,7 +13,7 @@ export const sessions=[
 export const notes=[
   {id:"power",title:"PCB & Circuit Check",glyph:"〈〉",view:"builds",project:"PRJ-002",
    summary:"Input protection, power conversion and current sensing.",
-   code:"VIN 12.0V → TVS → buck 5.0V\nINA219 · Kelvin shunt sense\nERC / DRC → [PLACEHOLDER: report]",
+   code:"VIN 12.0V → TVS → buck 5.0V\nINA219 · Kelvin shunt sense\nERC / DRC → Review before fabrication",
    terms:"pcb schematic power protection circuit buck tvs schottky ina219 shunt motor driver brownout voltage bom",
    detail:"Review the input clamp, reverse-polarity device and buck switching loop. Route the INA219 shunt as a Kelvin pair. Verify rail startup with a current-limited supply before loading the outputs."},
   {id:"bus",title:"Buses & Timing",glyph:"▦",view:"buses",project:"PRJ-001",
@@ -35,25 +35,25 @@ export const notes=[
    summary:"Sample rail-reset investigation.",
    code:"v1 · shared rail → reset on stall\nv2 · separate logic rail\nProbe supply and ground under load",
    terms:"brownout motor driver i2c can reset voltage power v1 v2",
-   detail:"[PLACEHOLDER: sample debug log] The logic reset during a motor stall. The sample revision separates the logic regulator from the motor rail and adds local bulk decoupling. Verify the fix by capturing the logic rail under a repeatable load."}
+   detail:"The logic reset during a motor stall. The sample revision separates the logic regulator from the motor rail and adds local bulk decoupling. Verify the fix by capturing the logic rail under a repeatable load."}
 ];
 export const snippets=[
   ["PCB & Power Protection","power","A compact review of input protection and power distribution.","Explore PCB & schematics"],
   ["Firmware, Buses & Faults","bus","Timing notes for embedded drivers and fault handling.","Inspect firmware & bugs"],
   ["3D Printing & Mechanical CAD","cad","Parametric fit checks for printed parts and enclosures.","Open CAD & 3D prints"]
 ];
-export const stack=[["Ki","KiCad"],["MCU","STM32 / ESP32"],["CAD","Fusion 360"],["FDM","3D printing"],["LAB","Lab bench"],["ORG","[PLACEHOLDER: club]"]];
+export const stack=[["Ki","KiCad"],["MCU","STM32 / ESP32"],["CAD","Fusion 360"],["FDM","3D printing"],["LAB","Lab bench"],["I2C","Bus tools"]];
 export const quotes=[
-  ["[PLACEHOLDER: Measure the rail under load before changing the firmware.]","[PLACEHOLDER: mentor]","Lab lead"],
-  ["[PLACEHOLDER: The second fit coupon saved a full enclosure reprint.]","[PLACEHOLDER: teammate]","Mechanical collaborator"],
-  ["[PLACEHOLDER: A useful revision log records the failed test and the fix.]","[PLACEHOLDER: reviewer]","Hardware reviewer"]
+  ["Measure the rail under load before changing the firmware.","Workshop note 01","Power bring-up"],
+  ["A second fit coupon can save a full enclosure reprint.","Workshop note 02","Mechanical fit"],
+  ["A useful revision log records the failed test and the fix.","Workshop note 03","Design review"]
 ];
-export const highlightMetrics=[["24+","[PLACEHOLDER: builds and assemblies tested]"],["100%","[PLACEHOLDER: hands-on end-to-end builds]"]];
+export const highlightMetrics=[["6","Illustrative build case studies"],["5","Engineering domains in the index"]];
 export const downloads=[
-  ["Engineering CV","PDF","v0.1","[PLACEHOLDER: replace with your CV]","assets/files/sample-cv.pdf","cv"],
-  ["PCB review bundle","ZIP","v1.2","Sample schematic and BOM. No fabrication Gerbers included.","assets/files/pcb-review.zip","pcb-review"],
-  ["Printed fit coupon","SCAD","v0.1","Editable parametric clearance coupon.","assets/files/fit-coupon.scad","fit-coupon"],
-  ["Firmware & pinout notes","MD","v1.0","Example interface map and bring-up checklist.","assets/files/pinout-notes.md","pinout"]
+  ["Engineering CV","PDF","v0.1","A sample engineering profile with skills and build references.","assets/files/sample-cv.pdf","cv"],
+  ["PCB review bundle","ZIP","v1.2","Illustrative LED board Gerbers, drill data, schematic and BOM. Review before fabrication.","assets/files/pcb-review.zip","pcb-review"],
+  ["Printed fit coupon","STL","v1.0","Printable mounting sample with an editable CAD model.","assets/files/mount.stl","fit-coupon"],
+  ["Firmware & pinout guide","PDF","v1.0","Example ESP32 interface map and bring-up checklist.","assets/files/pinout-guide.pdf","pinout"]
 ];
 export const pinoutRows=[
   ["I2C SDA","GPIO21","Check pull-up voltage"],
@@ -70,6 +70,6 @@ export const faqs=[
   ["What is in the toolchain?","The sample workflow uses KiCad for PCB layout, C/C++ for firmware and parametric CAD for printed parts. Update these tools to reflect your own work."],
   ["How do you debug a new board?","Inspect assembly, check for shorts, then power the logic rail with a current limit. Measure rails and capture bus traffic before enabling loads."],
   ["Can I reuse the design files?","Check the license attached to each release. The sample files are provided for inspection and need validation before fabrication."],
-  ["Are you open to internships?","[PLACEHOLDER: Describe your availability, location and preferred internship or junior engineering roles.]"],
-  ["Do you take freelance prototypes?","[PLACEHOLDER: Describe your scope, lead times and the information needed for a prototype request.]"]
+  ["Are you open to internships?","The workshop profile is open to embedded and hardware collaborations. Use the contact form to share a role, location and timeline."],
+  ["Do you take freelance prototypes?","For a prototype brief, include the required interfaces, supply range, enclosure constraints and test criteria. The demo contact form saves your request locally."]
 ];

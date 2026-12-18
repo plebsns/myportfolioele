@@ -1,4 +1,4 @@
-// [PLACEHOLDER] Replace these sample stage and blocker labels with current facts.
+// Illustrative stage and blocker labels for the workshop builds.
 export const buildState={
   "PRJ-001":{label:"Verified rev",stage:"TEST",detail:"Speed loop checked on the sample rig."},
   "PRJ-002":{label:"Verified rev",stage:"TEST",detail:"Power rail and shunt review complete in the sample."},

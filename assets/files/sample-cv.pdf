@@ -3,18 +3,40 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+<< /Type /Pages /Count 1 /Kids [4 0 R] >>
 endobj
 3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
-endobj
-4 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
 5 0 obj
-<< /Length 141 >>
+<< /Length 1074 >>
 stream
-BT /F1 24 Tf 50 770 Td (Engineering CV - [PLACEHOLDER]) Tj 0 -45 Td /F1 12 Tf (Replace this sample with your own CV before publishing.) Tj ET
+0.10 0.22 0.18 rg
+BT /F1 24 Tf 42 790 Td (Engineering profile) Tj ET
+0.30 0.40 0.36 rg
+BT /F1 11 Tf 42 764 Td (plebsns // LAB - workshop demonstration) Tj ET
+0.12 0.15 0.17 rg
+BT /F1 11 Tf 42 727 Td 17 TL
+(Electronics & Embedded Systems Engineer) Tj T*
+(Focus: low-voltage electronics, firmware, robotics and fabrication.) Tj T*
+() Tj T*
+(ENGINEERING TOOLKIT) Tj T*
+(PCB: KiCad schematic capture, layout, ERC/DRC and staged bring-up.) Tj T*
+(Firmware: C/C++, ESP32, STM32, FreeRTOS and peripheral drivers.) Tj T*
+(Controls: encoder feedback, bounded PID and fault state machines.) Tj T*
+(Mechanical: parametric CAD, FDM fit coupons and heat-set inserts.) Tj T*
+() Tj T*
+(SELECTED SAMPLE BUILDS) Tj T*
+(PRJ-001  4WD mobile robot - encoder speed loops and ToF sensing.) Tj T*
+(PRJ-002  Motor carrier - input protection and current monitoring.) Tj T*
+(PRJ-004  Printed gripper - insert fit and backlash iterations.) Tj T*
+() Tj T*
+(This is an illustrative profile, not a verified employment history.) Tj T*
+(Contact: use the local demo contact form in the portfolio.) Tj T*
+ET
 endstream
 endobj
 xref
@@ -23,10 +45,10 @@ xref
 0000000009 00000 n 
 0000000058 00000 n 
 0000000115 00000 n 
-0000000241 00000 n 
+0000000185 00000 n 
 0000000311 00000 n 
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-503
+1436
 %%EOF

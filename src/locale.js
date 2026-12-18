@@ -1,6 +1,19 @@
 // Interface translations. Project descriptions remain in their authored language.
 import {lang} from "./ui.js";
 const cs={
+  "Projects":"Projekty","Tutorials & Articles":"Návody a články","Tutorials & articles":"Návody a články",
+  "Shop":"Obchod","Maker shop":"Dílenský obchod","Cart":"Košík","Maker cart":"Košík",
+  "Demo admin":"Ukázková správa","Workshop admin":"Správa dílny","Workshop overview":"Přehled dílny",
+  "Overview":"Přehled","Projects & tutorials":"Projekty a návody","Shop inventory":"Zásoby obchodu",
+  "Orders & messages":"Objednávky a zprávy","Site settings":"Nastavení webu","Add to cart":"Přidat do košíku",
+  "In stock":"Skladem","Low stock":"Poslední kusy","Sold out":"Vyprodáno","Digital":"Digitální",
+  "Variant":"Varianta","Tutorial":"Návod","Article":"Článek","Lab Note":"Laboratorní poznámka",
+  "Video Guide":"Video průvodce","All":"Vše","Read entry →":"Číst záznam →",
+  "Illustrated walkthroughs":"Názorné průvodce","Open theater →":"Otevřít přehrávač →",
+  "Preview PDF":"Náhled PDF","Preview document":"Náhled dokumentu","Download PDF":"Stáhnout PDF",
+  "Save demo message →":"Uložit ukázkovou zprávu →","Message saved":"Zpráva uložena",
+  "Prepare a message":"Připravit zprávu","Save record":"Uložit záznam","Save settings":"Uložit nastavení",
+  "Review demo order →":"Zkontrolovat ukázkovou objednávku →","Confirm demo order":"Potvrdit ukázkovou objednávku",
   "Back to overview":"Zpět na přehled","Copy":"Kopírovat","Copy spec":"Kopírovat údaj","Copy row":"Kopírovat řádek",
   "Copy snippet":"Kopírovat ukázku","Copy commands":"Kopírovat příkazy","Copy pinout":"Kopírovat zapojení",
   "Include fault logs":"Zahrnout záznamy chyb","Include CAD notes":"Zahrnout poznámky CAD",

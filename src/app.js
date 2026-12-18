@@ -7,15 +7,17 @@ import {initWorkshop,closeDialog,copyText} from "./workshop.js";
 import {initNavigation} from "./navigation.js";
 import {benchStage,stageNames} from "./build-status.js";
 import {localize,watchLocale} from "./locale.js";
+import {initPlatform,saveContact} from "./platform-ui.js";
+import {state as platformState} from "./platform-store.js";
 
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const scheme=matchMedia("(prefers-color-scheme: dark)");
-let theme=read("theme","system"), paused=read("motion-paused","false")==="true", view="home", quote=0;
+let theme=read("theme","dark"), paused=read("motion-paused","false")==="true", view="home", quote=0;
 let commandIndex=0,commands=[],toastTimer,scrollFrame=0;
 let rules={faults:true,cad:true};
 try{rules={...rules,...JSON.parse(read("lab-rules","{}"))}}catch{}
 const noteById=id=>notes.find(n=>n.id===id);
-const availableNotes=()=>notes.filter(n=>labRules.every(r=>rules[r.id]||!r.notes.includes(n.id)));
+const availableNotes=()=>notes.filter(n=>projects.some(p=>p.id===n.project)&&labRules.every(r=>rules[r.id]||!r.notes.includes(n.id)));
 function toast(message){
   const el=$("#toast"),host=$$("dialog[open]").at(-1)||document.body;
   if(el.parentElement!==host)host.append(el);
@@ -46,7 +48,6 @@ function finishReveals(){
   $$("[data-number]").forEach(el=>el.textContent=el.dataset.number);
 }
 async function copyEmail(){
-  if(profile.email.includes("[PLACEHOLDER")){toast(t("noEmail"));return}
   await copyText(profile.email,toast);
 }
 function renderConsole(){
@@ -138,13 +139,14 @@ function renderContent(){
   $("#tile-band").innerHTML=Array.from({length:96},(_,i)=>`<i style="opacity:${(.55+(i%7)*.065).toFixed(2)}"></i>`).join("");
   $("#metric-stack").innerHTML=highlightMetrics.map(([n,label])=>`<article class="metric-tile"><strong data-number="${esc(n)}">${esc(n)}</strong><span class="metric-caption">${esc(label)}</span></article>`).join("");
   renderQuote();renderConsole();
-  $("#download-list").innerHTML=downloads.map(([title,format,rev,desc],i)=>`<article class="download-card" data-reveal data-card-route="#file/${fileIds[i]}"><span class="file-tag">${esc(format)} / ${esc(rev)}</span><h3>${esc(title)}</h3><p>${esc(desc)}</p><a class="case-link" data-route href="#file/${fileIds[i]}">Inspect release →</a></article>`).join("");
+  $("#download-list").innerHTML=downloads.map(([title,format,rev,desc],i)=>`<article class="download-card" data-reveal data-card-route="#file/${fileIds[i]}"><span class="file-tag">${esc(format)} / ${esc(rev)}</span><h3>${esc(title)}</h3><p>${esc(desc)}</p><a class="case-link" data-route href="#file/${fileIds[i]}">Inspect release →</a>
+    ${fileIds[i]==="cv"||fileIds[i]==="pinout"?`<button class="case-link" data-preview="${fileIds[i]}">Preview PDF</button>`:""}</article>`).join("");
   $("#lab-content").innerHTML=`<div class="lab-grid">${lab.map(([title,...lines])=>`<article class="info-panel" data-reveal><h3>${esc(title)}</h3>${lines.map(l=>`<p>${esc(l)}</p>`).join("")}</article>`).join("")}</div><div class="info-panel inventory"><h3>Instrument inventory</h3><div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Model / specification</th></tr></thead><tbody>${equipment.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
-  $("#bench-content").innerHTML=bench.map(([title,state,date,next,id])=>`<article class="info-panel" data-reveal><span class="status wip">${esc(state)}</span><h3>${esc(title)}</h3><div class="bench-date">UPDATED ${esc(date)}</div><p>${esc(next)}</p>
+  $("#bench-content").innerHTML=bench.filter(b=>projects.some(p=>p.id===b[4])).map(([title,state,date,next,id])=>`<article class="info-panel" data-reveal><span class="status wip">${esc(state)}</span><h3>${esc(title)}</h3><div class="bench-date">UPDATED ${esc(date)}</div><p>${esc(next)}</p>
     <div class="bench-stages" aria-label="Build stage">${stageNames.map(s=>`<span class="${benchStage[id]===s?"current":""}">${s}</span>`).join("")}</div><button class="case-link" data-open="${esc(id)}">${esc(id)} →</button></article>`).join("");
   $("#about-content").innerHTML=`<div class="about-grid"><article class="info-panel"><h3>${esc(profile.name)} · ${esc(profile.title)}</h3><p>${esc(profile.about)}</p></article><article class="info-panel"><h3>Next role</h3><p>${esc(profile.looking)}</p><p>${esc(profile.location)}</p></article></div>`;
   $("#faq-list").innerHTML=faqs.map(([q,a])=>`<details class="faq-item"><summary>${esc(q)}</summary><div class="faq-answer"><div><p>${esc(a)}</p></div></div></details>`).join("");
-  $("#contact-content").innerHTML=`<p>For hardware roles, collaboration or a prototype brief, prepare an email directly.</p><div class="contact-actions"><button class="button primary" data-contact>Prepare message →</button><button class="button secondary" data-copy>${icon("copy")} ${esc(t("copy"))}</button>${Object.entries(profile.links).filter(([,v])=>/^https?:\/\//.test(v)||/^assets\/[\w./-]+\.pdf$/i.test(v)).map(([k,v])=>`<a class="button secondary" href="${esc(v)}" target="_blank" rel="noopener noreferrer">${icon(k)} ${esc(k)}</a>`).join("")}</div>`;
+  $("#contact-content").innerHTML=`<p>For hardware roles, collaboration or a prototype brief, save a message to the demo workshop inbox.</p><div class="contact-actions"><button class="button primary" data-contact>Prepare message →</button><button class="button secondary" data-copy>${icon("copy")} ${esc(t("copy"))}</button>${Object.entries(profile.links).filter(([,v])=>/^https?:\/\//.test(v)||/^assets\/[\w./-]+\.pdf$/i.test(v)).map(([k,v])=>`<a class="button secondary" href="${esc(v)}" target="_blank" rel="noopener noreferrer">${icon(k)} ${esc(k)}</a>`).join("")}</div>`;
   const columns=[
     ["Portfolio",[["Interactive lab","#interactive-lab"],["Selected builds","#projects"],["About","#about"]]],
     ["Hardware domains",[["PCB & Electronics","#projects","PCB & Electronics"],["Robotics","#projects","Robotics"],["3D & CAD","#projects","3D Printing & CAD"]]],
@@ -153,18 +155,20 @@ function renderContent(){
   ];
   const social=Object.entries(profile.links).filter(([k])=>k!=="CV").map(([k,v])=>/^https?:\/\//.test(v)
     ?`<a class="social-link" href="${esc(v)}" target="_blank" rel="noopener noreferrer">${icon(k)} ${esc(k)}</a>`
-    :`<span class="social-placeholder">${icon(k)} ${esc(k)} <small>[PLACEHOLDER: URL]</small></span>`).join("");
+    :"").join("");
   $("#footer-columns").innerHTML=columns.map(([title,links])=>`<div><h3>${esc(title)}</h3>${links.map(([l,url,d])=>`<a href="${esc(url)}"${d?` data-domain="${esc(d)}"`:""}>${esc(l)}</a>`).join("")}${title==="Connect"?social:""}</div>`).join("");
-  $("#footer-owner").textContent=`© [PLACEHOLDER: year] ${profile.name} · site-v1.1.0`;
-  $("#mobile-nav").innerHTML=[["Interactive lab","#interactive-lab"],["Builds & PCB","#projects","PCB & Electronics"],["Robotics & Auto","#projects","Robotics"],["3D & CAD","#projects","3D Printing & CAD"],["Downloads","#downloads"],["Lab & Bench","#lab"],["FAQ","#faq"],["Contact","#contact"]].map(([l,u,d])=>`<a href="${u}" data-menu-link ${d?`data-domain="${esc(d)}"`:""}>${esc(l)}</a>`).join("");
+  $("#footer-owner").textContent=`© ${new Date().getFullYear()} ${profile.name} · site-v2.0.0`;
+  $("#mobile-nav").innerHTML=[["Projects","#projects"],["Tutorials & Articles","#tutorials"],["Downloads","#downloads"],["Shop","#shop"],["Lab & Bench","#lab"],["FAQ","#faq"],["Contact","#contact"]].map(([l,u])=>'<a href="'+u+'" data-menu-link>'+esc(l)+'</a>').join("")+'<button data-mobile-cart>Cart</button><button data-mobile-admin>Demo admin</button>';
   $("#footer-language").value=lang;document.documentElement.lang=lang;
   reveal();
 }
 function paletteList(){
   return [
-    ...[["Interactive lab","interactive-lab"],["Projects","projects"],["Downloads","downloads"],["Lab","lab"],["Workbench","workbench"],["FAQ","faq"],["Contact","contact"]].map(([label,id])=>({label,kind:"Section",run:()=>location.hash=id})),
+    ...[["Interactive lab","interactive-lab"],["Projects","projects"],["Tutorials & Articles","tutorials"],["Shop","shop"],["Downloads","downloads"],["Lab","lab"],["Workbench","workbench"],["FAQ","faq"],["Contact","contact"]].map(([label,id])=>({label,kind:"Section",run:()=>location.hash=id})),
     ...projects.map(p=>({label:p.title,kind:p.id,terms:p.tags.join(" "),run:()=>openProject(p.id)})),
     ...notes.map(n=>({label:n.title,kind:"Note",terms:n.terms,run:()=>openDetail("note",n.id)})),
+    ...platformState.tutorials.filter(t=>t.published).map(t=>({label:t.title,kind:t.category,terms:t.summary,run:()=>openDetail("tutorial",t.id)})),
+    ...platformState.products.map(p=>({label:p.name,kind:"Shop",terms:p.sku,run:()=>location.hash="shop"})),
     {label:"Toggle theme",kind:"Theme",run:()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark")},
     {label:"Use system theme",kind:"Theme",run:()=>setTheme("system")},
     {label:t("copy"),kind:"Action",run:copyEmail}
@@ -181,7 +185,11 @@ function openPalette(){
   $("#palette-dialog").showModal();$("#palette-search").value="";commandIndex=0;renderPalette();$("#palette-search").focus();
 }
 async function runCommand(i){const c=commands[i];if(c){await closeDialog($("#palette-dialog"));c.run()}}
-function changeLanguage(v){setLanguage(v);renderContent();renderFilters();renderProjects();localize()}
+function changeLanguage(v){
+  const swap=()=>{setLanguage(v);renderContent();renderFilters();renderProjects();localize()};
+  if(document.startViewTransition&&!reduced.matches&&!paused)document.startViewTransition(swap);
+  else swap();
+}
 $("#inspect-form").addEventListener("submit",e=>{e.preventDefault();searchNotes($("#inspect-input").value)});
 $("#lab-rules").addEventListener("change",e=>{
   const id=e.target.dataset.labRule;if(!id)return;
@@ -191,7 +199,10 @@ $("#lab-rules").addEventListener("change",e=>{
 });
 $("#quote-prev").addEventListener("click",()=>{quote=(quote+quotes.length-1)%quotes.length;renderQuote()});
 $("#quote-next").addEventListener("click",()=>{quote=(quote+1)%quotes.length;renderQuote()});
-$("#theme-toggle").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+$("#theme-toggle").addEventListener("click",()=>{
+  const swap=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+  if(document.startViewTransition&&!reduced.matches&&!paused)document.startViewTransition(swap);else swap();
+});
 scheme.addEventListener("change",()=>{if(theme==="system")setTheme("system")});
 $("#language-toggle").addEventListener("click",()=>changeLanguage(lang==="en"?"cs":"en"));
 $("#footer-language").addEventListener("change",e=>changeLanguage(e.target.value));
@@ -200,7 +211,7 @@ $("#palette-search").addEventListener("input",()=>{commandIndex=0;renderPalette(
 $("#open-menu").addEventListener("click",()=>{$("#menu-dialog").showModal();$("#open-menu").setAttribute("aria-expanded","true")});
 $("#menu-dialog").addEventListener("close",()=>$("#open-menu").setAttribute("aria-expanded","false"));
 $("#dismiss-announcement").addEventListener("click",()=>{$("#announcement").hidden=true;save("announcement-dismissed","true")});
-$("#announcement-open").addEventListener("click",()=>openProject("PRJ-002"));
+$("#announcement-open").addEventListener("click",()=>projects.some(p=>p.id==="PRJ-002")?openProject("PRJ-002"):location.hash="projects");
 for(const id of ["pause-stack","pause-console"]) $("#"+id).addEventListener("click",()=>setMotion(!paused));
 $("#mascot").addEventListener("click",()=>{
   if(!paused&&!reduced.matches){$("#mascot").classList.remove("waving");void $("#mascot").offsetWidth;$("#mascot").classList.add("waving")}
@@ -210,6 +221,9 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("button,a");
   if(!b){const card=e.target.closest(".project-card");if(card)openProject(card.querySelector("[data-open]").dataset.open);return}
   const d=b.dataset;
+  if(b.hasAttribute("data-mobile-cart")||b.hasAttribute("data-mobile-admin")){
+    closeDialog($("#menu-dialog")).then(()=>$(b.hasAttribute("data-mobile-cart")?"#open-cart":"#open-admin").click());return;
+  }
   if(d.open)openProject(d.open);
   if(d.filter!==undefined){selectDomain(d.filter);$$("[data-filter]").find(x=>x.dataset.filter===d.filter)?.focus();toast("Build filter · "+d.filter)}
   if(d.domain!==undefined){selectDomain(d.domain);$$(".nav-group[open]").forEach(x=>x.open=false)}
@@ -249,11 +263,10 @@ $("#contact-form").addEventListener("submit",e=>{
     $("[data-error="+k+"]").textContent=v;form.elements[k].setAttribute("aria-invalid",String(!!v));
   }
   const bad=Object.keys(errors).find(k=>errors[k]);if(bad){form.elements[bad].focus();return}
-  const body=`${fields.get("message")}\n\n${fields.get("name")}\n${fields.get("email")}`;
-  const configured=!profile.email.includes("[PLACEHOLDER");
+  saveContact(fields);
   form.hidden=true;const box=$("#form-confirmation");box.hidden=false;
-  box.innerHTML=`<h3>Draft prepared</h3><p>${configured?"Open your email client to review and send the draft.":"[PLACEHOLDER: configure the portfolio email to enable sending.]"} </p>`+
-    (configured?`<a class="button primary" href="mailto:${encodeURIComponent(profile.email)}?subject=${encodeURIComponent(String(fields.get("topic")))}&body=${encodeURIComponent(body)}">Open email client →</a>`:"");
+  box.innerHTML='<h3>Message saved</h3><p>Your demo message is available in this browser’s admin dashboard. No email was sent.</p><button class="button primary" data-close="contact-dialog">Done</button>';
+  form.reset();toast("Demo message saved");
   box.setAttribute("tabindex","-1");box.focus();
 });
 // Passive scroll updates are limited to one animation frame.
@@ -269,6 +282,14 @@ hydrateIcons();setTheme(theme);setMotion(paused);
 if(read("announcement-dismissed","false")==="true")$("#announcement").hidden=true;
 initProjects();renderContent();watchLocale();
 initWorkshop(toast);initNavigation();initTheater();
+initPlatform(toast,()=>{renderFilters();renderProjects();renderContent()});
+function updateClock(){
+  const now=new Date(),parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Prague",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"}).format(now);
+  const hour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Prague",hour:"numeric",hourCycle:"h23"}).format(now));
+  $("#lab-clock").textContent=parts+" · "+(hour<6?"Night in the lab":hour<12?"Morning at the bench":hour<18?"Afternoon at the bench":"Evening in the lab");
+  $("#lab-clock").dateTime=now.toISOString();
+}
+updateClock();setInterval(updateClock,60000)?.unref?.();
 document.addEventListener("portfolio:bookmarks",refreshSaved);
 new MutationObserver(()=>reveal($("#project-results"))).observe($("#project-results"),{childList:true,subtree:true});
 reduced.addEventListener("change",()=>{if(reduced.matches)finishReveals()});

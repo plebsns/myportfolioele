@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-label="LED indicator schematic">
+  <rect width="640" height="300" fill="#eef2e8"/>
+  <g fill="#33473b" font-family="monospace" font-size="16">
+    <text x="24" y="32">LED INDICATOR / REV 1.0</text>
+    <g fill="none" stroke="#367657" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M75 110h115m100 0h83m48 0h110v95H75"/>
+      <rect x="190" y="96" width="100" height="28" fill="#dfcfac"/>
+      <path d="m373 90 48 20-48 20zM421 88v44M391 82l15-18m-1 0h-9m9 0v9m2 17 15-18m-1 0h-9m9 0v9"/>
+      <circle cx="75" cy="110" r="5" fill="#eef2e8"/><circle cx="75" cy="205" r="5" fill="#eef2e8"/>
+    </g>
+    <text x="50" y="87">J1.1 +5V</text><text x="50" y="232">J1.2 GND</text>
+    <text x="200" y="85">R1 330R</text><text x="370" y="157">D1 red</text>
+    <text x="24" y="276">Sample circuit · verify LED polarity and footprint before fabrication</text>
+  </g>
+</svg>

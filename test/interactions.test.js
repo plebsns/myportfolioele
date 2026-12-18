@@ -38,7 +38,7 @@ test("page renders and handles core controls", async () => {
   get("#table-view").handlers.click();
   assert.match(get("#project-results").innerHTML,/<table>/);
   get("#theme-toggle").handlers.click();
-  assert.equal(document.documentElement.dataset.theme,"dark");
+  assert.equal(document.documentElement.dataset.theme,"light");
   const button={dataset:{open:"PRJ-001"},hasAttribute:()=>false};
   const event={target:{closest:s=>s==="button,a"?button:null}};
   for(const listener of listeners.get("click"))listener(event);

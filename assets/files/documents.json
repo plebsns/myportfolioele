@@ -1,0 +1,57 @@
+{
+  "cv": [
+    {"title":"Engineering profile", "subtitle":"plebsns // LAB - workshop demonstration", "lines":[
+      "Electronics & Embedded Systems Engineer",
+      "Focus: low-voltage electronics, firmware, robotics and fabrication.",
+      "",
+      "ENGINEERING TOOLKIT",
+      "PCB: KiCad schematic capture, layout, ERC/DRC and staged bring-up.",
+      "Firmware: C/C++, ESP32, STM32, FreeRTOS and peripheral drivers.",
+      "Controls: encoder feedback, bounded PID and fault state machines.",
+      "Mechanical: parametric CAD, FDM fit coupons and heat-set inserts.",
+      "",
+      "SELECTED SAMPLE BUILDS",
+      "PRJ-001  4WD mobile robot - encoder speed loops and ToF sensing.",
+      "PRJ-002  Motor carrier - input protection and current monitoring.",
+      "PRJ-004  Printed gripper - insert fit and backlash iterations.",
+      "",
+      "This is an illustrative profile, not a verified employment history.",
+      "Contact: use the local demo contact form in the portfolio."
+    ]}
+  ],
+  "pinout": [
+    {"title":"Firmware & pinout guide", "subtitle":"ESP32 rover carrier - example interface map", "lines":[
+      "Confirm the exact board variant and pin availability before wiring.",
+      "Logic level: 3.3V. Disconnect motor power during initial checks.",
+      "",
+      "GPIO21  I2C SDA    Sensor data; check pull-up rail.",
+      "GPIO22  I2C SCL    Sensor clock; inspect rise time.",
+      "GPIO18  PWM        Motor command; default output inactive.",
+      "GPIO32  Encoder A  Verify count direction by hand.",
+      "GPIO33  Encoder B  Verify quadrature phase.",
+      "",
+      "BRING-UP CHECKLIST",
+      "1. Check continuity with the supply disconnected.",
+      "2. Apply a current-limited logic supply and measure 3.3V.",
+      "3. Scan the sensor bus and inspect encoder counts.",
+      "4. Enable one restrained motor at low duty cycle."
+    ]},
+    {"title":"Fault checks", "subtitle":"Firmware & pinout guide - page 2", "lines":[
+      "Record supply voltage, input current and test conditions.",
+      "",
+      "BUS TIMEOUT",
+      "Check address, pull-ups, ground reference and cable capacitance.",
+      "Capture SCL/SDA with a logic analyzer before changing timing.",
+      "",
+      "RESET UNDER LOAD",
+      "Probe the logic rail at the MCU while applying a repeatable load.",
+      "Review regulator headroom and motor return paths.",
+      "",
+      "ENCODER DIRECTION",
+      "Turn each wheel by hand and normalize the sign in firmware.",
+      "Disable drive if feedback is stale or direction is inconsistent.",
+      "",
+      "This sample map is for inspection; validate against your schematic."
+    ]}
+  ]
+}

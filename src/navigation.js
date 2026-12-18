@@ -1,18 +1,14 @@
 import {$,$$} from "./ui.js";
 export function initNavigation(){
   const nav=$(".desktop-nav"),top=$("#back-to-top"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  const sections=["projects","downloads","lab","workbench","faq","contact"];
+  const sections=["projects","tutorials","shop","downloads","lab","workbench","faq","contact"];
   let domain="all",frame=0,last="";
   function highlight(section){
     const key=section+":"+domain;if(key===last)return;last=key;
     nav.querySelectorAll(".is-current").forEach(el=>el.classList.remove("is-current"));
     nav.querySelectorAll("[aria-current]").forEach(el=>el.removeAttribute("aria-current"));
     let target=null;
-    if(section==="projects"){
-      if(domain==="Robotics"||domain==="Automation")target=nav.querySelector('a[data-domain="'+domain+'"]')?.closest("details")?.querySelector("summary");
-      else if(domain==="3D Printing & CAD")target=nav.querySelector('a[data-domain="3D Printing & CAD"]:not(.nav-group a)');
-      else target=nav.querySelector(".nav-group summary");
-    }else if(section==="lab"||section==="workbench")target=nav.querySelector('a[href="#lab"]');
+    if(section==="lab"||section==="workbench")target=null;
     else if(section)target=nav.querySelector('a[href="#'+section+'"]');
     if(target){target.setAttribute("aria-current","location");(target.closest("details")||target).classList.add("is-current")}
   }

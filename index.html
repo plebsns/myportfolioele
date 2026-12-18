@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="plebsns // LAB — Engineering portfolio">
   <meta property="og:description" content="Explore hardware builds, firmware notes, PCB revisions and CAD projects.">
-  <!-- [PLACEHOLDER: replace social image URL after choosing a deployment domain] -->
+  <!-- Update the social image URL when deploying to a custom domain. -->
   <meta property="og:image" content="https://plebsns.github.io/myportfolioele/assets/social.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://plebsns.github.io/myportfolioele/assets/social.png">
@@ -17,10 +17,11 @@
   <link rel="stylesheet" href="src/design.css">
   <link rel="stylesheet" href="src/cozy.css">
   <link rel="stylesheet" href="src/workshop.css">
+  <link rel="stylesheet" href="src/platform.css">
   <title>plebsns // LAB — Engineering portfolio</title>
   <script>
     try {
-      const theme = localStorage.getItem('theme') || 'system';
+      const theme = localStorage.getItem('theme') || 'dark';
       document.documentElement.dataset.theme = theme === 'system'
         ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme;
     } catch {}
@@ -44,13 +45,13 @@
         <span><strong id="brand-name">plebsns</strong><small>// LAB</small></span>
       </a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <details class="nav-group"><summary>Builds &amp; PCB</summary><div><a href="#projects" data-domain="all">All builds</a><a href="#projects" data-domain="PCB & Electronics">PCB &amp; Electronics</a><a href="#projects" data-domain="Microcontrollers & Firmware">Firmware</a></div></details>
-        <details class="nav-group"><summary>Robotics &amp; Auto</summary><div><a href="#projects" data-domain="Robotics">Robotics</a><a href="#projects" data-domain="Automation">Automation</a></div></details>
-        <a href="#projects" data-domain="3D Printing & CAD">3D &amp; CAD</a>
-        <a href="#downloads">Downloads</a><a href="#lab">Lab &amp; Bench</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+        <a href="#projects">Projects</a><a href="#tutorials">Tutorials &amp; Articles</a>
+        <a href="#downloads">Downloads</a><a href="#shop">Shop</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
       </nav>
       <div class="header-actions">
         <button class="search-trigger" id="open-palette" aria-label="Search portfolio"><span data-icon="search"></span><span class="shortcut">/</span></button>
+        <button class="icon-button platform-icon" id="open-cart" aria-label="Cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h3l3 12h11l3-9H6M9 20h.1m9-.1h.1"/></svg><span id="cart-count">0</span></button>
+        <button class="icon-button platform-icon" id="open-admin" aria-label="Open demo admin dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5zM9 12l2 2 4-5"/></svg></button>
         <button class="icon-button" id="theme-toggle" aria-label="Switch theme"></button>
         <button class="lang-button" id="language-toggle" aria-label="Switch language">EN</button>
         <a class="button primary header-cta" href="#contact">Contact <span aria-hidden="true">↗</span></a>
@@ -65,6 +66,7 @@
       <img class="desk-doodle desk-right" src="assets/desk-lamp.svg" alt="" aria-hidden="true" width="150" height="142">
       <div class="shell hero-center">
         <div class="hero-kicker"><span class="signal-dot"></span> ENGINEERING PORTFOLIO <span class="kicker-divider">/</span> <span id="hero-owner">plebsns</span></div>
+        <div class="workshop-clock"><span class="signal-dot"></span><time id="lab-clock">Prague workshop</time><span id="availability-badge"></span></div>
         <h1>From signal to <span>system.</span></h1>
         <p>Welcome to my maker desk. Explore electronics, embedded firmware, robotics, PCB design, automation and 3D printing, from the first sketch to a tested build.</p>
         <div class="hero-actions"><a class="button primary" href="#projects">Explore builds &amp; downloads <span aria-hidden="true">→</span></a><a class="button secondary" href="#interactive-lab">Open interactive lab <span aria-hidden="true">↗</span></a></div>
@@ -129,6 +131,16 @@
       <div class="project-controls"><label class="project-search"><span data-icon="search"></span><input id="project-search" type="search" placeholder="Search builds, MCUs, buses…" aria-label="Search projects"></label><label class="sort-label"><span class="sr-only">Sort projects</span><select id="sort"><option value="featured">Featured</option><option value="newest">Newest first</option><option value="complexity">Revision / complexity</option></select></label><div class="view-toggle" role="group" aria-label="Project view"><button id="grid-view" class="selected" aria-label="Grid view" aria-pressed="true"><span data-icon="grid"></span></button><button id="table-view" aria-label="Table view" aria-pressed="false"><span data-icon="list"></span></button></div></div>
       <div id="project-results" aria-live="polite"></div>
     </section>
+    <section id="tutorials" class="shell section">
+      <div class="section-title" data-reveal><div><div class="eyebrow">FIELD NOTES / LEARN</div><h2>Tutorials &amp; articles</h2></div><p>Practical procedures and lessons from the bench.</p></div>
+      <div class="filters" id="tutorial-filters" aria-label="Entry categories"></div><div id="tutorial-list" class="platform-grid"></div>
+      <div class="section-title video-title"><div><div class="eyebrow">THEATER / PREVIEWS</div><h2>Illustrated walkthroughs</h2></div><p>Chaptered system previews from the build index.</p></div>
+      <div id="video-list" class="platform-grid"></div>
+    </section>
+    <section id="shop" class="shell section">
+      <div class="section-title" data-reveal><div><div class="eyebrow">plebsns // SHOP</div><h2>Maker shop</h2></div><p>Demo inventory · prices in EUR · no real payments.</p></div>
+      <div class="filters" id="shop-filters" aria-label="Shop categories"></div><div id="shop-list" class="platform-grid"></div>
+    </section>
     <section id="downloads" class="shell section">
       <div class="section-title" data-reveal><div><div class="eyebrow">04 / FILE LIBRARY</div><h2>Downloads &amp; documents</h2></div><p>Sample files for inspection. Replace with validated releases.</p></div>
       <div id="download-list" class="download-grid"></div>
@@ -168,8 +180,18 @@
     <label>Email<input name="email" type="email" required autocomplete="email"><small class="field-error" data-error="email"></small></label>
     <label>Topic<select name="topic"><option>Job / internship</option><option>Hardware collaboration</option><option>Freelance prototype</option><option>General question</option></select></label>
     <label>Message<textarea name="message" rows="4" required></textarea><small class="field-error" data-error="message"></small></label>
-    <button class="button primary" type="submit">Prepare email draft →</button>
+    <p class="micro">Demo form · messages stay in this browser.</p><button class="button primary" type="submit">Save demo message →</button>
   </form><div id="form-confirmation" hidden></div></dialog>
+  <dialog id="cart-dialog" class="platform-drawer" aria-label="Shopping cart"><div class="dialog-head"><h2>Maker cart</h2><button class="icon-button" data-close="cart-dialog" aria-label="Close cart">×</button></div><div id="cart-content"></div></dialog>
+  <dialog id="document-dialog" class="document-dialog" aria-label="Document preview">
+    <div class="dialog-head"><h2 id="document-title">Document preview</h2><button class="icon-button" data-close="document-dialog" aria-label="Close preview">×</button></div>
+    <div class="document-controls"><button id="doc-prev" class="button secondary small-button">←</button><span id="document-page-count"></span><button id="doc-next" class="button secondary small-button">→</button><button id="doc-out" class="button secondary small-button">−</button><span id="document-zoom"></span><button id="doc-in" class="button secondary small-button">+</button><a id="doc-download" class="button primary small-button" download>Download PDF</a></div>
+    <div id="document-page" class="document-viewport"></div>
+  </dialog>
+  <dialog id="admin-dialog" class="admin-dialog" aria-label="Demo admin dashboard">
+    <div class="dialog-head"><div><div class="eyebrow">LOCAL DEMO</div><h2>Workshop admin</h2></div><button class="icon-button" data-close="admin-dialog" aria-label="Close admin">×</button></div>
+    <div class="admin-layout"><nav id="admin-nav" aria-label="Admin sections"></nav><main id="admin-main"></main></div>
+  </dialog>
   <dialog id="theater-dialog" class="theater-dialog" aria-label="Workshop detail">
     <div id="theater-content"></div>
   </dialog>

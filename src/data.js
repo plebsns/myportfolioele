@@ -1,18 +1,12 @@
 // Replace sample identity, contact details, metrics and links before publishing.
 export const profile = {
-  name: "plebsns", // [PLACEHOLDER: full name or handle]
-  title: "Electronics & Embedded Systems Engineer",
-  location: "[PLACEHOLDER: City, Country / CET]",
-  availability: "Open to internships & hardware collaborations",
-  email: "[PLACEHOLDER: email]",
-  links: { GitHub: "https://github.com/plebsns", LinkedIn: "[PLACEHOLDER: LinkedIn URL]",
-    Printables: "[PLACEHOLDER: Printables URL]", MakerWorld: "[PLACEHOLDER: MakerWorld URL]",
-    Hackaday: "[PLACEHOLDER: Hackaday URL]", YouTube: "[PLACEHOLDER: YouTube URL]",
-    X: "[PLACEHOLDER: X URL]", CV: "[PLACEHOLDER: CV path]" },
-  // Sample figures. Replace with verified personal totals.
-  metrics: [["14+", "Hardware builds"], ["6+", "Custom PCBs"], ["3+", "Years building"], ["100%", "Hands-on prototyping"]],
-  about: "[PLACEHOLDER: Share how you started building electronics and the first system you brought to life.] I enjoy the patient work of making a system reliable, from a first breadboard test to a neatly fitted enclosure. I keep notes on what failed and what changed in the next revision.",
-  looking: "[PLACEHOLDER: Add the roles, research or collaborations you are looking for.]"
+  name:"plebsns", title:"Electronics & Embedded Systems Engineer",
+  location:"Prague time zone · Europe/Prague",
+  availability:"Open to hardware collaborations", email:"lab@plebsns.example",
+  links:{GitHub:"https://github.com/plebsns"},
+  metrics:[["6","Sample builds"],["5","Engineering domains"]],
+  about:"This workshop portfolio follows the path from a hand-drawn circuit to a working assembly. The sample builds connect firmware, board layout and printed mechanics, with bring-up notes that show what changed between revisions.",
+  looking:"Interested in embedded systems roles, hardware collaborations and small prototype briefs. Share the interfaces, constraints and test goals to start a conversation."
 };
 export const stages = [
   ["Spec & CAD", "Define load, envelope and interfaces. Model mounting and cable clearance in parametric CAD."],
@@ -24,15 +18,15 @@ export const stages = [
 export const domains = ["PCB & Electronics", "Microcontrollers & Firmware", "Robotics", "Automation", "3D Printing & CAD"];
 export const lab = [
   ["Embedded systems", "ESP32 / STM32 / RP2040 / AVR", "C / C++ · FreeRTOS · PlatformIO · ESP-IDF", "I2C · SPI · UART · CAN · PWM · ADC"],
-  ["PCB & electronics", "KiCad · [PLACEHOLDER: other EDA tools]", "Schematic capture · layout · ERC / DRC", "SMD / THT assembly · rework · staged bring-up"],
+  ["PCB & electronics", "KiCad · ngspice", "Schematic capture · layout · ERC / DRC", "SMD / THT assembly · rework · staged bring-up"],
   ["Robotics & automation", "PID · encoders · state machines", "Motor control · telemetry · watchdogs", "MQTT · Node-RED · Home Assistant"],
-  ["Mechanical & fabrication", "Fusion 360 / FreeCAD / Onshape [PLACEHOLDER]", "Parametric CAD · inserts · fit tests", "PLA · PETG · ASA · TPU"]
+  ["Mechanical & fabrication", "Fusion 360 / FreeCAD / Onshape", "Parametric CAD · inserts · fit tests", "PLA · PETG · ASA · TPU"]
 ];
 export const equipment = [
-  ["Oscilloscope", "[PLACEHOLDER: model / bandwidth]"], ["Logic analyzer", "[PLACEHOLDER: channels / sample rate]"],
-  ["Bench supply", "[PLACEHOLDER: voltage / current]"], ["Multimeter", "[PLACEHOLDER: model]"],
-  ["Soldering / hot air", "[PLACEHOLDER: station]"], ["3D printer", "[PLACEHOLDER: model]"],
-  ["Mechanical tools", "[PLACEHOLDER: calipers / crimper]"]
+  ["Oscilloscope","100 MHz · 4 channels"], ["Logic analyzer","8 channels · 24 MS/s"],
+  ["Bench supply","0–30V · 5A · current limit"], ["Multimeter","True RMS · continuity and diode modes"],
+  ["Soldering / hot air","Temperature-controlled iron and rework station"], ["3D printer","FDM · 0.4mm nozzle"],
+  ["Mechanical tools","Digital calipers · ferrule crimper · magnifier"]
 ];
 export const bench = [
   ["Filament drying rig", "TESTING", "2026-12-12", "Measure temperature uniformity across the spool.", "PRJ-006"],

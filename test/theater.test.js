@@ -22,6 +22,6 @@ test("theater views include copyable specs, resources and appropriate revision c
   }
   assert.match(projectBody(projects[1]),/data-compare/);
   assert.match(projectBody(projects[3]),/data-compare/);
-  assert.doesNotMatch(projectBody(projects[4]),/data-compare/);
+  assert.match(projectBody(projects[4]),/data-compare/);
   assert.match(copyButton('<script>"'),/&lt;script&gt;&quot;/);
 });

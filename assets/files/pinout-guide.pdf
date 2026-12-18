@@ -1,0 +1,84 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 2 /Kids [4 0 R 6 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 949 >>
+stream
+0.10 0.22 0.18 rg
+BT /F1 24 Tf 42 790 Td (Firmware & pinout guide) Tj ET
+0.30 0.40 0.36 rg
+BT /F1 11 Tf 42 764 Td (ESP32 rover carrier - example interface map) Tj ET
+0.12 0.15 0.17 rg
+BT /F1 11 Tf 42 727 Td 17 TL
+(Confirm the exact board variant and pin availability before wiring.) Tj T*
+(Logic level: 3.3V. Disconnect motor power during initial checks.) Tj T*
+() Tj T*
+(GPIO21  I2C SDA    Sensor data; check pull-up rail.) Tj T*
+(GPIO22  I2C SCL    Sensor clock; inspect rise time.) Tj T*
+(GPIO18  PWM        Motor command; default output inactive.) Tj T*
+(GPIO32  Encoder A  Verify count direction by hand.) Tj T*
+(GPIO33  Encoder B  Verify quadrature phase.) Tj T*
+() Tj T*
+(BRING-UP CHECKLIST) Tj T*
+(1. Check continuity with the supply disconnected.) Tj T*
+(2. Apply a current-limited logic supply and measure 3.3V.) Tj T*
+(3. Scan the sensor bus and inspect encoder counts.) Tj T*
+(4. Enable one restrained motor at low duty cycle.) Tj T*
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 859 >>
+stream
+0.10 0.22 0.18 rg
+BT /F1 24 Tf 42 790 Td (Fault checks) Tj ET
+0.30 0.40 0.36 rg
+BT /F1 11 Tf 42 764 Td (Firmware & pinout guide - page 2) Tj ET
+0.12 0.15 0.17 rg
+BT /F1 11 Tf 42 727 Td 17 TL
+(Record supply voltage, input current and test conditions.) Tj T*
+() Tj T*
+(BUS TIMEOUT) Tj T*
+(Check address, pull-ups, ground reference and cable capacitance.) Tj T*
+(Capture SCL/SDA with a logic analyzer before changing timing.) Tj T*
+() Tj T*
+(RESET UNDER LOAD) Tj T*
+(Probe the logic rail at the MCU while applying a repeatable load.) Tj T*
+(Review regulator headroom and motor return paths.) Tj T*
+() Tj T*
+(ENCODER DIRECTION) Tj T*
+(Turn each wheel by hand and normalize the sign in firmware.) Tj T*
+(Disable drive if feedback is stale or direction is inconsistent.) Tj T*
+() Tj T*
+(This sample map is for inspection; validate against your schematic.) Tj T*
+ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000317 00000 n 
+0000001316 00000 n 
+0000001442 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+2351
+%%EOF
