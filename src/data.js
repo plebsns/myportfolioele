@@ -11,7 +11,7 @@ export const profile = {
     X: "[PLACEHOLDER: X URL]", CV: "[PLACEHOLDER: CV path]" },
   // Sample figures. Replace with verified personal totals.
   metrics: [["14+", "Hardware builds"], ["6+", "Custom PCBs"], ["3+", "Years building"], ["100%", "Hands-on prototyping"]],
-  about: "[PLACEHOLDER: Describe how you started building electronics and the first system you brought to life.] I work from constraints, measure before changing a design, and record the failures that shape the next revision.",
+  about: "[PLACEHOLDER: Share how you started building electronics and the first system you brought to life.] I enjoy the patient work of making a system reliable, from a first breadboard test to a neatly fitted enclosure. I keep notes on what failed and what changed in the next revision.",
   looking: "[PLACEHOLDER: Add the roles, research or collaborations you are looking for.]"
 };
 export const stages = [

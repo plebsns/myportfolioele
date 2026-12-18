@@ -10,6 +10,7 @@ const cs={
   "Close navigation":"Zavřít navigaci","Dismiss announcement":"Skrýt oznámení","ENGINEERING PORTFOLIO":"TECHNICKÉ PORTFOLIO",
   "From signal to":"Od signálu k","system.":"systému.",
   "Electronics, embedded firmware, robotics and 3D printing. From the first schematic or CAD model to a tested physical build.":"Elektronika, firmware, robotika a 3D tisk. Od prvního schématu či CAD modelu po otestovanou sestavu.",
+  "Welcome to my maker desk. Explore electronics, embedded firmware, robotics, PCB design, automation and 3D printing, from the first sketch to a tested build.":"Vítejte u mého pracovního stolu. Prozkoumejte elektroniku, firmware, robotiku, návrh PCB, automatizaci a 3D tisk od prvního náčrtu po otestovanou sestavu.",
   "Explore builds & downloads":"Prozkoumat projekty a soubory","Open interactive lab":"Otevřít interaktivní laboratoř",
   "TOOLCHAIN":"NÁSTROJE","01 / INTERACTIVE WORKSPACE":"01 / INTERAKTIVNÍ PRACOVIŠTĚ","Open the lab console":"Otevřít laboratorní konzoli",
   "Inspect a build, a bus issue or a fabrication note.":"Prohlédněte projekt, problém sběrnice nebo poznámku k výrobě.",

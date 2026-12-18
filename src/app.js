@@ -49,6 +49,7 @@ function renderConsole(){
 }
 function chooseView(id){
   view=views.some(v=>v[0]===id)?id:"home";$("#console-results").innerHTML="";$("#inspect-input").value="";renderConsole();
+  toast("Showing "+(views.find(v=>v[0]===view)?.[2]||"Home"));
   if(view==="bench") $("#console-results").innerHTML=bench.map(([title,status,,next,id])=>`<h3>${esc(title)} · ${esc(status)}</h3><p>${esc(next)}</p><button data-open="${esc(id)}">Open case study →</button>`).join("");
   if(view==="builds") $("#console-results").innerHTML=`<h3>Project index</h3><p>Browse the six sample case studies and their revision logs.</p><button data-jump-builds>Go to builds →</button>`;
 }
@@ -188,7 +189,7 @@ document.addEventListener("click",e=>{
   const d=b.dataset;
   if(d.close)$("#"+d.close).close();
   if(d.open)openProject(d.open);
-  if(d.filter!==undefined){selectDomain(d.filter);$$("[data-filter]").find(x=>x.dataset.filter===d.filter)?.focus()}
+  if(d.filter!==undefined){selectDomain(d.filter);$$("[data-filter]").find(x=>x.dataset.filter===d.filter)?.focus();toast("Build filter · "+d.filter)}
   if(d.domain!==undefined){selectDomain(d.domain);$$(".nav-group[open]").forEach(x=>x.open=false)}
   if(d.view)chooseView(d.view);
   if(d.session)showSession(d.session);
@@ -215,6 +216,9 @@ document.addEventListener("keydown",e=>{
   }
 });
 $$("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
+$("#faq-list").addEventListener("toggle",e=>{
+  if(e.target.matches(".faq-item")&&e.target.open)toast("FAQ expanded");
+},true);
 $("#contact-form").addEventListener("submit",e=>{
   e.preventDefault();const form=e.currentTarget,fields=new FormData(form);
   const errors={name:!String(fields.get("name")).trim()?"Enter your name.":"",

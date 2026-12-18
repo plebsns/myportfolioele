@@ -54,6 +54,8 @@ Interface translations live in `src/i18n.js` and `src/locale.js`. Technical cont
 
 Read [DESIGN.md](DESIGN.md) for the visual tokens, responsive rules, motion timings and interaction behavior.
 
+The site self-hosts Plus Jakarta Sans, Inter and JetBrains Mono as variable WOFF2 subsets. Their SIL Open Font License files are in `assets/fonts/`. The fonts require no external requests.
+
 - `src/design.css` — visual tokens, layout and motion
 - `src/styles.css` — shared components and case-study styles
 - `src/app.js` — console, search, motion, contact and navigation
