@@ -1,104 +1,169 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Hardware engineering portfolio covering custom PCBs, embedded firmware, robotics and mechanical prototyping.">
+  <meta name="description" content="An interactive engineering portfolio for electronics, embedded systems, robotics and fabrication.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="plebsns — Hardware Engineering Portfolio">
-  <meta property="og:description" content="Technical case studies in electronics, firmware, robotics and fabrication.">
-  <!-- Replace with the absolute URL of your social preview after deployment. -->
+  <meta property="og:title" content="plebsns // LAB — Engineering portfolio">
+  <meta property="og:description" content="Explore hardware builds, firmware notes, PCB revisions and CAD projects.">
+  <!-- [PLACEHOLDER: replace social image URL after choosing a deployment domain] -->
   <meta property="og:image" content="https://plebsns.github.io/myportfolioele/assets/social.png">
-  <meta property="og:image:alt" content="Hardware engineering portfolio with circuit board artwork">
-  <meta name="twitter:image" content="https://plebsns.github.io/myportfolioele/assets/social.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="plebsns — Hardware Engineering Portfolio">
-  <meta name="twitter:description" content="Technical case studies in electronics, firmware, robotics and fabrication.">
+  <meta name="twitter:image" content="https://plebsns.github.io/myportfolioele/assets/social.png">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="src/styles.css">
-  <title>plebsns — Hardware Engineering Portfolio</title>
+  <link rel="stylesheet" href="src/design.css">
+  <title>plebsns // LAB — Engineering portfolio</title>
   <script>
     try {
-      const saved = localStorage.getItem('theme');
-      document.documentElement.dataset.theme = saved === 'system'
-        ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
-        : saved === 'light' || saved === 'dark' ? saved : 'dark';
+      const theme = localStorage.getItem('theme') || 'system';
+      document.documentElement.dataset.theme = theme === 'system'
+        ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme;
     } catch {}
   </script>
   <script type="module" src="src/app.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
+  <div class="announcement" id="announcement">
+    <div class="shell announcement-inner">
+      <span class="announcement-tag">LAB UPDATE</span>
+      <button id="announcement-open">Motor driver PCB · REV 1.2 <span aria-hidden="true">→</span></button>
+      <button id="dismiss-announcement" class="dismiss" aria-label="Dismiss announcement">×</button>
+    </div>
+  </div>
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="#top" aria-label="Portfolio home">
         <svg class="brand-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M11 7h14v22H11zM5 11h6m-6 7h6m-6 7h6m14-14h6m-6 7h6m-6 7h6M16 12h5v5h-5zM16 21h5"/></svg>
-        <span><strong id="brand-name">plebsns</strong><small>HW / LAB</small></span>
+        <span><strong id="brand-name">plebsns</strong><small>// LAB</small></span>
       </a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="#projects" class="nav-active" data-i18n="projects">Projects</a>
-        <a href="#lab" data-i18n="lab">Lab &amp; Stack</a>
-        <a href="#workbench" data-i18n="workbench">Workbench</a>
-        <a href="#about" data-i18n="about">About</a>
-        <a href="#contact" data-i18n="contact">Contact</a>
+        <details class="nav-group"><summary>Builds &amp; PCB</summary><div><a href="#projects" data-domain="all">All builds</a><a href="#projects" data-domain="PCB & Electronics">PCB &amp; Electronics</a><a href="#projects" data-domain="Microcontrollers & Firmware">Firmware</a></div></details>
+        <details class="nav-group"><summary>Robotics &amp; Auto</summary><div><a href="#projects" data-domain="Robotics">Robotics</a><a href="#projects" data-domain="Automation">Automation</a></div></details>
+        <a href="#projects" data-domain="3D Printing & CAD">3D &amp; CAD</a>
+        <a href="#downloads">Downloads</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
       </nav>
       <div class="header-actions">
-        <button class="search-trigger" id="open-palette" aria-label="Open command palette"><span data-icon="search"></span><span class="shortcut">⌘ K</span></button>
+        <button class="search-trigger" id="open-palette" aria-label="Search portfolio"><span data-icon="search"></span><span class="shortcut">/</span></button>
         <button class="icon-button" id="theme-toggle" aria-label="Switch theme"></button>
         <button class="lang-button" id="language-toggle" aria-label="Switch language">EN</button>
-        <button class="icon-button mobile-menu" id="open-menu" aria-label="Open navigation" aria-expanded="false"><span data-icon="menu"></span></button>
+        <a class="button primary header-cta" href="#contact">Contact <span aria-hidden="true">↗</span></a>
+        <button class="icon-button mobile-menu" id="open-menu" aria-label="Open navigation" aria-expanded="false">☰</button>
       </div>
     </div>
   </header>
   <main id="main">
-    <section class="hero shell" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div class="eyebrow hero-label"><span class="tiny-line"></span><span data-i18n="portfolio">ENGINEERING PORTFOLIO</span><span class="label-divider">/</span> 2026</div>
-        <h1 id="hero-title">From PCB<br>to <span>motion.</span></h1>
-        <p class="hero-description">Electronics, embedded firmware and mechanical systems. Designed, built and tested from schematic to enclosure.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#projects"><span data-i18n="explore">Explore projects</span><span data-icon="arrow-right"></span></a>
-          <a class="button secondary" href="#lab"><span data-i18n="viewLab">View lab &amp; stack</span></a>
+    <section class="canvas-hero">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="shell hero-center">
+        <div class="hero-kicker"><span class="signal-dot"></span> ENGINEERING PORTFOLIO <span class="kicker-divider">/</span> <span id="hero-owner">plebsns</span></div>
+        <h1>From signal to <span>system.</span></h1>
+        <p>Electronics, embedded firmware, robotics and 3D printing. From the first schematic or CAD model to a tested physical build.</p>
+        <div class="hero-actions"><a class="button primary" href="#projects">Explore builds &amp; downloads <span aria-hidden="true">→</span></a><a class="button secondary" href="#interactive-lab">Open interactive lab <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <div class="shell signal-shell">
+        <div class="signal-band" aria-label="Hardware signal color band">
+          <div class="signal-segments" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="pixel-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <button class="mascot" id="mascot" aria-label="Wave to the lab robot">
+            <svg viewBox="0 0 130 100" aria-hidden="true">
+              <g stroke="#223347" stroke-width="3" stroke-linejoin="round">
+                <path d="M64 24V10" fill="none"/><circle cx="64" cy="8" r="5" fill="#fbbf24"/>
+                <path d="M25 67 11 59 7 47 15 43 23 54 34 57" fill="#55cbb8"/>
+                <path class="bot-hand" d="m99 59 13-9 4-14 8 3-2 17-17 15" fill="#55cbb8"/>
+                <rect x="18" y="34" width="13" height="27" rx="4" fill="#7fa7c9"/>
+                <rect x="98" y="34" width="13" height="27" rx="4" fill="#7fa7c9"/>
+                <rect x="27" y="21" width="75" height="58" rx="15" fill="#d9f5ee"/>
+                <rect x="35" y="31" width="59" height="34" rx="9" fill="#203849"/>
+                <path d="M53 72h23" stroke="#0d9488"/>
+              </g>
+              <g class="bot-eyes" fill="#56e3d3"><rect x="45" y="42" width="12" height="10" rx="3"/><rect x="72" y="42" width="12" height="10" rx="3"/></g>
+              <path d="M59 57q6 5 12 0" fill="none" stroke="#56e3d3" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
         </div>
-        <div class="availability"><i></i><span id="availability"></span></div>
       </div>
-      <figure class="hero-figure">
-        <div class="figure-top"><span><i></i><b data-i18n="system">SYSTEM VISUALIZATION</b></span><span>FIG. 01</span></div>
-        <div id="hero-art" class="hero-art"></div>
-        <figcaption><span data-i18n="figure">4WD MOBILE PLATFORM</span><span data-i18n="isometric">ISOMETRIC / REV 2.0</span></figcaption>
-      </figure>
     </section>
-    <section class="workflow shell" aria-label="Engineering workflow">
-      <div class="section-kicker"><span class="eyebrow" data-i18n="process">01 / PROCESS</span><span class="rule"></span><span class="micro" data-i18n="pipeline">BUILD PIPELINE</span></div>
-      <div id="pipeline" class="pipeline"></div>
-      <div id="metrics" class="metrics"></div>
-      <p class="sample-note" data-i18n="metricNote">* Illustrative metrics · replace with verified totals</p>
+    <div class="stack-strip">
+      <div class="shell stack-inner"><span class="strip-label">TOOLCHAIN</span><div class="marquee-viewport"><div class="marquee-track" id="stack-track"></div></div><button class="pause-button" id="pause-stack" aria-label="Pause animated toolchain">Ⅱ</button></div>
+    </div>
+    <section id="interactive-lab" class="shell section">
+      <div class="section-title" data-reveal><div><div class="eyebrow">01 / INTERACTIVE WORKSPACE</div><h2>Open the lab console</h2></div><p>Inspect a build, a bus issue or a fabrication note.</p></div>
+      <div class="console-window" data-reveal>
+        <div class="window-bar"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span>LAB CONSOLE / INSPECTOR</span><button class="pause-button" id="pause-console" aria-label="Pause console animations">Ⅱ</button></div>
+        <div class="console-body">
+          <aside class="console-sidebar"><div class="sidebar-label">WORKSPACE</div><nav id="console-nav" aria-label="Lab console views"></nav><div class="sidebar-label session-label">ACTIVE SESSIONS</div><div id="session-list"></div></aside>
+          <div class="console-main">
+            <div class="console-heading"><span class="live-indicator"></span><span id="console-view-title">Home</span><svg class="scope-mini" viewBox="0 0 120 28" aria-hidden="true"><path d="M0 21h15V7h22v14h20V7h22v14h20V7h21"/></svg><span class="console-rev">LOCAL / READ ONLY</span></div>
+            <form id="inspect-form" class="inspect-form"><label class="sr-only" for="inspect-input">Search hardware notes</label><input id="inspect-input" placeholder="Search a bus, component or revision…" autocomplete="off"><button type="submit" class="button primary">Inspect <span aria-hidden="true">→</span></button></form>
+            <div id="presets" class="presets"></div>
+            <div id="console-results" class="console-results" aria-live="polite"></div>
+            <div id="quick-actions" class="quick-actions"></div>
+          </div>
+        </div>
+      </div>
     </section>
-    <section id="projects" class="projects shell" aria-labelledby="projects-title">
-      <div class="section-kicker"><span class="eyebrow" data-i18n="index">02 / PROJECT INDEX</span><span class="rule"></span><span class="micro" id="index-count"></span></div>
-      <div class="section-heading"><div><h2 id="projects-title" data-i18n="projectHeading">Selected projects</h2><p data-i18n="projectIntro">Hardware builds, documented from first revision to final test.</p></div></div>
+    <section class="shell section" id="inspection">
+      <div class="section-title" data-reveal><div><div class="eyebrow">02 / ENGINEERING NOTES</div><h2>Inspect the details</h2></div></div>
+      <div id="snippet-cards" class="snippet-grid"></div>
+    </section>
+    <div class="tile-divider" aria-hidden="true"><div id="tile-band"></div></div>
+    <section class="shell section" id="perspectives">
+      <div class="split-block" data-reveal>
+        <article class="quote-card"><span class="quote-mark" aria-hidden="true">“</span><div id="quote-content" aria-live="polite"></div><div class="quote-controls"><button id="quote-prev" class="icon-button" aria-label="Previous quote">←</button><div id="quote-dots"></div><button id="quote-next" class="icon-button" aria-label="Next quote">→</button></div></article>
+        <div class="metric-stack" id="metric-stack"></div>
+      </div>
+    </section>
+    <section id="projects" class="shell section">
+      <div class="section-title" data-reveal><div><div class="eyebrow">03 / BUILD INDEX</div><h2>Selected builds</h2></div><p>Illustrative case studies · replace with your own results.</p></div>
       <div id="filters" class="filters" aria-label="Project domains"></div>
-      <div class="project-controls">
-        <label class="project-search"><span data-icon="search"></span><input id="project-search" type="search" placeholder="Search projects, MCUs, protocols…" aria-label="Search projects"></label>
-        <label class="sort-label"><span class="sr-only">Sort projects</span><select id="sort"><option value="featured">Featured</option><option value="newest">Newest first</option><option value="complexity">Revision / complexity</option></select></label>
-        <div class="view-toggle" role="group" aria-label="Project view"><button id="grid-view" class="selected" aria-label="Grid view" aria-pressed="true"><span data-icon="grid"></span></button><button id="table-view" aria-label="Table view" aria-pressed="false"><span data-icon="list"></span></button></div>
-      </div>
+      <div class="project-controls"><label class="project-search"><span data-icon="search"></span><input id="project-search" type="search" placeholder="Search builds, MCUs, buses…" aria-label="Search projects"></label><label class="sort-label"><span class="sr-only">Sort projects</span><select id="sort"><option value="featured">Featured</option><option value="newest">Newest first</option><option value="complexity">Revision / complexity</option></select></label><div class="view-toggle" role="group" aria-label="Project view"><button id="grid-view" class="selected" aria-label="Grid view" aria-pressed="true"><span data-icon="grid"></span></button><button id="table-view" aria-label="Table view" aria-pressed="false"><span data-icon="list"></span></button></div></div>
       <div id="project-results" aria-live="polite"></div>
     </section>
-    <section id="lab" class="shell lower-section"><div class="section-kicker"><span class="eyebrow" data-i18n="labIndex">03 / LAB</span><span class="rule"></span></div><h2 data-i18n="lab">Lab &amp; Stack</h2><div id="lab-content"></div></section>
-    <section id="workbench" class="shell lower-section"><div class="section-kicker"><span class="eyebrow" data-i18n="benchIndex">04 / IN THE LAB</span><span class="rule"></span></div><h2 data-i18n="workbench">Workbench</h2><div id="bench-content" class="bench-grid"></div></section>
-    <section id="about" class="shell lower-section"><div class="section-kicker"><span class="eyebrow" data-i18n="profileIndex">05 / PROFILE</span><span class="rule"></span></div><h2 data-i18n="about">About</h2><div id="about-content"></div></section>
-    <section id="contact" class="shell lower-section"><div class="section-kicker"><span class="eyebrow" data-i18n="contactIndex">06 / CONTACT</span><span class="rule"></span></div><h2 data-i18n="contact">Contact</h2><div id="contact-content"></div></section>
+    <section id="downloads" class="shell section">
+      <div class="section-title" data-reveal><div><div class="eyebrow">04 / FILE LIBRARY</div><h2>Downloads &amp; documents</h2></div><p>Sample files for inspection. Replace with validated releases.</p></div>
+      <div id="download-list" class="download-grid"></div>
+    </section>
+    <section id="lab" class="shell section">
+      <div class="section-title" data-reveal><div><div class="eyebrow">05 / LAB &amp; STACK</div><h2>Lab equipment</h2></div></div>
+      <div id="lab-content"></div>
+    </section>
+    <section id="workbench" class="shell section">
+      <div class="section-title" data-reveal><div><div class="eyebrow">06 / IN PROGRESS</div><h2>On the bench right now</h2></div></div>
+      <div id="bench-content" class="bench-grid"></div>
+    </section>
+    <section id="about" class="shell section">
+      <div class="section-title" data-reveal><div><div class="eyebrow">07 / PROFILE</div><h2>About the builder</h2></div></div><div id="about-content"></div>
+    </section>
+    <section id="faq" class="shell section">
+      <div class="section-title" data-reveal><div><div class="eyebrow">08 / FAQ</div><h2>Common questions</h2></div></div><div id="faq-list" class="faq-list"></div>
+    </section>
+    <section id="contact" class="shell section">
+      <div class="section-title" data-reveal><div><div class="eyebrow">09 / CONTACT</div><h2>Get in touch</h2></div></div><div id="contact-content" class="contact-panel"></div>
+    </section>
+    <section class="dark-spotlight">
+      <div class="shell section"><div class="section-title" data-reveal><div><div class="eyebrow">10 / EXPLORE THE LAB</div><h2>Let’s build from here.</h2></div><p>Follow the work from design decisions to bench results.</p></div>
+        <div class="spotlight-grid">
+          <a href="#workbench"><span>▤</span><h3>Lab notes &amp; build logs</h3><p>Current tests and revision notes.</p></a>
+          <a href="#projects" data-domain="Robotics"><span>⌘</span><h3>Robotics &amp; automation</h3><p>Control loops and sensor-driven rigs.</p></a>
+          <a href="#projects" data-domain="PCB & Electronics"><span>▦</span><h3>PCB &amp; CAD archive</h3><p>Boards, assemblies and mechanical files.</p></a>
+        </div>
+      </div>
+    </section>
   </main>
-  <footer class="site-footer"><div class="shell footer-inner"><span id="footer-owner"></span><span class="micro">site-v1.0.0 · Built with clean code &amp; too much solder flux.</span><a href="#top">Back to top ↑</a></div></footer>
+  <footer class="site-footer"><div class="shell"><div class="footer-columns" id="footer-columns"></div><div class="footer-bottom"><span id="footer-owner"></span><span><i class="signal-dot"></i> Portfolio online</span><label>Language <select id="footer-language"><option value="en">English</option><option value="cs">Čeština</option></select></label><a href="#top">Back to top ↑</a></div></div></footer>
   <dialog id="case-dialog" class="case-dialog"><div id="case-content"></div></dialog>
-  <dialog id="palette-dialog" class="palette-dialog" aria-label="Command palette">
-    <div class="palette-input"><span data-icon="search"></span><input id="palette-search" placeholder="Search projects or commands…" autocomplete="off" aria-label="Search commands"><button data-close="palette-dialog" class="key-button">ESC</button></div>
-    <div id="palette-results" role="listbox" aria-label="Commands"></div>
-    <div class="palette-hint">↑ ↓ Navigate <span>↵ Open</span></div>
-  </dialog>
+  <dialog id="palette-dialog" class="palette-dialog" aria-label="Command palette"><div class="palette-input"><span data-icon="search"></span><input id="palette-search" placeholder="Search projects or commands…" autocomplete="off" aria-label="Search commands"><button data-close="palette-dialog" class="key-button">ESC</button></div><div id="palette-results" role="listbox" aria-label="Commands"></div><div class="palette-hint">↑ ↓ Navigate <span>↵ Open</span></div></dialog>
   <dialog id="menu-dialog" class="menu-dialog" aria-label="Navigation"><button data-close="menu-dialog" class="icon-button menu-close" aria-label="Close navigation">×</button><nav id="mobile-nav"></nav></dialog>
+  <dialog id="contact-dialog" class="form-dialog" aria-label="Contact form"><div class="dialog-head"><h2>Prepare a message</h2><button class="icon-button" data-close="contact-dialog" aria-label="Close">×</button></div><form id="contact-form" novalidate>
+    <label>Name<input name="name" required autocomplete="name"><small class="field-error" data-error="name"></small></label>
+    <label>Email<input name="email" type="email" required autocomplete="email"><small class="field-error" data-error="email"></small></label>
+    <label>Topic<select name="topic"><option>Job / internship</option><option>Hardware collaboration</option><option>Freelance prototype</option><option>General question</option></select></label>
+    <label>Message<textarea name="message" rows="4" required></textarea><small class="field-error" data-error="message"></small></label>
+    <button class="button primary" type="submit">Prepare email draft →</button>
+  </form><div id="form-confirmation" hidden></div></dialog>
   <div id="toast" class="toast" role="status"></div>
 </body>
 </html>
-

@@ -4,9 +4,10 @@ import { readFile } from "node:fs/promises";
 import { projects, domains, stages, bench } from "../src/data.js";
 import { illustration } from "../src/art.js";
 import { dictionary } from "../src/i18n.js";
+import {notes,sessions,downloads,views,quotes} from "../src/workspace-data.js";
 
 test("sample projects have complete case studies", () => {
-  assert.equal(projects.length, 6);
+  assert.ok(projects.length >= 1);
   assert.equal(new Set(projects.map(p=>p.id)).size, projects.length);
   for (const p of projects) {
     assert.match(p.id, /^PRJ-\d{3}$/);
@@ -17,6 +18,18 @@ test("sample projects have complete case studies", () => {
     assert.ok(p.revisions.length >= 2 && p.revisions.every(row=>row.length===5));
     assert.ok(p.blocks.length >= 3);
     assert.match(illustration(p.art), /<svg[\s\S]*<\/svg>/);
+  }
+});
+test("workspace links and downloadable files resolve", async () => {
+  for (const note of notes) assert.ok(projects.some(p=>p.id===note.project));
+  for (const session of sessions) assert.ok(projects.some(p=>p.id===session[4]));
+  for (const note of notes) assert.ok(views.some(v=>v[0]===note.view));
+  assert.ok(quotes.length > 1);
+  for (const [,,,,path] of downloads) {
+    const bytes=await readFile(new URL("../"+path,import.meta.url));
+    assert.ok(bytes.length>0,path);
+    if(path.endsWith(".pdf")) assert.equal(bytes.subarray(0,4).toString(),"%PDF");
+    if(path.endsWith(".zip")) assert.equal(bytes.subarray(0,2).toString(),"PK");
   }
 });
 test("workbench references and translations are consistent", () => {

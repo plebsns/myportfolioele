@@ -1,0 +1,5 @@
+Reference,Component,Value,Quantity,Note
+D1,Series diode,Select for load,1,Verify dissipation
+TVS1,Transient suppressor,Select for input,1,Verify clamp voltage
+U1,Buck regulator,5V output,1,Check thermal design
+RSH1,Current shunt,Select for range,1,Use Kelvin routing

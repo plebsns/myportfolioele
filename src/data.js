@@ -5,7 +5,10 @@ export const profile = {
   location: "[PLACEHOLDER: City, Country / CET]",
   availability: "Open to internships & hardware collaborations",
   email: "[PLACEHOLDER: email]",
-  links: { GitHub: "https://github.com/plebsns", LinkedIn: "", Printables: "", Hackaday: "", YouTube: "", CV: "" },
+  links: { GitHub: "https://github.com/plebsns", LinkedIn: "[PLACEHOLDER: LinkedIn URL]",
+    Printables: "[PLACEHOLDER: Printables URL]", MakerWorld: "[PLACEHOLDER: MakerWorld URL]",
+    Hackaday: "[PLACEHOLDER: Hackaday URL]", YouTube: "[PLACEHOLDER: YouTube URL]",
+    X: "[PLACEHOLDER: X URL]", CV: "[PLACEHOLDER: CV path]" },
   // Sample figures. Replace with verified personal totals.
   metrics: [["14+", "Hardware builds"], ["6+", "Custom PCBs"], ["3+", "Years building"], ["100%", "Hands-on prototyping"]],
   about: "[PLACEHOLDER: Describe how you started building electronics and the first system you brought to life.] I work from constraints, measure before changing a design, and record the failures that shape the next revision.",

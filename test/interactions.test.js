@@ -17,8 +17,12 @@ test("page renders and handles core controls", async () => {
     focus() {}
   }
   const get=s=>{ if(!elements.has(s)) elements.set(s,new Element()); return elements.get(s); };
-  globalThis.document={documentElement:{dataset:{theme:"dark"}},querySelector:get,querySelectorAll:()=>[],
-    addEventListener:(k,f)=>listeners.set(k,f)};
+  globalThis.document={documentElement:{dataset:{theme:"dark"}},body:new Element(),querySelector:get,querySelectorAll:()=>[],
+    createTreeWalker:()=>({nextNode:()=>false}),addEventListener:(k,f)=>listeners.set(k,f)};
+  globalThis.window={};
+  globalThis.NodeFilter={SHOW_TEXT:4};
+  globalThis.MutationObserver=class { observe(){} };
+  globalThis.addEventListener=()=>{};
   globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
   globalThis.matchMedia=()=>({matches:false,addEventListener(){}});
   await import("../src/app.js");
@@ -29,7 +33,7 @@ test("page renders and handles core controls", async () => {
   get("#table-view").handlers.click();
   assert.match(get("#project-results").innerHTML,/<table>/);
   get("#theme-toggle").handlers.click();
-  assert.equal(document.documentElement.dataset.theme,"light");
+  assert.equal(document.documentElement.dataset.theme,"dark");
   listeners.get("click")({target:{closest:()=>({dataset:{open:"PRJ-001"},hasAttribute:()=>false})}});
   assert.equal(get("#case-dialog").open,true);
   assert.match(get("#case-content").innerHTML,/Root cause/);

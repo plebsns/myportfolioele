@@ -1,45 +1,63 @@
 # Hardware engineering portfolio
 
-A static, dependency-free portfolio for electronics, embedded firmware, robotics and fabrication. The six case studies, metrics, status and workbench entries are illustrative samples. Replace them with verified personal information before publishing.
+A static, dependency-free engineering portfolio with an animated lab console, six sample case studies, technical notes, a file library and a contact draft form.
+
+The identity, metrics, quotations, specifications, BOM values and debug histories are illustrative. Replace the marked placeholders with verified material before publishing.
 
 ## Run locally
 
-Install Node.js 20 or newer, then run `npm start` from the repository root. Open `http://127.0.0.1:8080`. Set `PORT` to use a different port. No dependency installation or build step is required.
+Use Node.js 20 or newer and run `npm start` from the repository root. Open `http://127.0.0.1:8080`. Set `PORT` to change the port. No installation or build step is required.
 
-Run `npm test` to validate project data, translations and assets.
+You can also serve the directory with `python -m http.server 8080`. The site uses JavaScript modules, so open it through a local HTTP server.
+
+Run `npm test` to check data consistency, assets and core rendering paths.
 
 ## Customize
 
-### 1. Add a project
+### Projects
 
-Edit `src/data.js` and copy an existing object in `projects`. Give it a unique ID, choose domains from `domains`, and fill in the specifications, system blocks, BOM and revision records. Revision records contain five values per revision in this order: version, label, observed issue, root cause, fix. Add optional `links: { GitHub: "https://..." }` for case-study resources. Counts, search, filters and navigation update automatically. Keep descriptions grounded in measurements you can verify.
+Edit `src/data.js` and copy an object in `projects`. Give it a unique ID, select domains, and fill in the specifications, system blocks, BOM and revision records. Each revision has a version, label, observed issue, root cause and fix. Add optional `links: { GitHub: "https://..." }` for project resources. Counts, search and navigation update automatically.
 
-### 2. Replace illustrations with photos
+### Photos
 
-Put images under `assets/projects/`, then add `image: "assets/projects/robot.webp"` to the project. The card uses a fixed 16:10 frame with lazy loading. Add `gallery: ["assets/projects/assembly.webp", ...]` for the six slots in order: assembly, PCB top, PCB bottom, wiring, CAD, test capture. Supply appropriately sized, compressed images. The original SVG artwork remains the fallback when no image is configured.
+Place compressed images in `assets/projects/`. Set `image: "assets/projects/robot.webp"` on the project and add a `gallery` array with up to six paths. The slots are assembly, PCB top, PCB bottom, wiring, CAD and test capture. The original SVG artwork is used when no image is configured.
 
-### 3. Update the profile and lab
+### Console, lab and downloads
 
-Edit `profile`, `lab`, `equipment` and `bench` in `src/data.js`. Replace the email placeholder to enable clipboard copying. Add profile URLs in `profile.links` and put a CV at `assets/cv.pdf` if desired. Set the CV link to that relative path. Workbench entries reference a project ID. Update the text in `src/i18n.js` for interface translations and `index.html` for the page title and social metadata. Replace `assets/social.png` and its absolute URL with your own preview.
+Edit `src/workspace-data.js` for console views, sessions, searchable notes, snippets, quotes, metrics, downloads and FAQ. Edit `lab`, `equipment` and `bench` in `src/data.js` for the workbench. Session and bench IDs reference projects in that file.
 
-### 4. Deploy for free
+The sample ZIP contains a conceptual power diagram and BOM, with no fabrication Gerbers. Replace it with a validated release and update its description. Replace the sample PDF with your CV, and update the printable coupon and pinout notes as needed.
 
-**GitHub Pages** — In the repository’s Settings → Pages, choose Deploy from a branch, select `main` and `/(root)`, then save. GitHub publishes the static files. The expected project URL is `https://plebsns.github.io/myportfolioele/` once enabled. See [GitHub Pages publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+### Identity and contact
 
-**Netlify** — Use Deploy manually and drop the repository folder containing `index.html`, or connect the repository with no build command and the root as the publish directory. See [Netlify deployment options](https://docs.netlify.com/deploy/create-deploys/).
+Set `profile` in `src/data.js` to your name, role, location, email and URLs. The contact form prepares a mailto draft after a real email is configured. The visitor reviews and sends it in their email client. No server receives form data.
 
-**Vercel** — Import the repository, select the static/Other preset, leave the build command empty and use the repository root as the output directory. Alternatively use [Vercel Drop](https://vercel.com/drop). Check each provider’s current free-plan terms before deploying.
+Interface translations live in `src/i18n.js` and `src/locale.js`. Technical content remains in its authored language. Update the title, description and social image URL in `index.html` and replace `assets/social.png` for your deployment.
 
-All asset paths are relative so the site also works under a GitHub Pages project subdirectory.
+## Deploy for free
 
-## Structure
+**GitHub Pages** — Open repository Settings → Pages, select Deploy from a branch, choose `main` and `/(root)`, and save. The expected project URL is `https://plebsns.github.io/myportfolioele/` after publication. See [GitHub Pages publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
-- `index.html` — semantic page shell and social metadata
-- `src/data.js` — editable profile, lab, workbench and case studies
+**Netlify** — Connect the repository with no build command and the repository root as the publish directory, or use manual deploy. See [Netlify deployment options](https://docs.netlify.com/deploy/create-deploys/).
+
+**Vercel** — Import the repository with the Other preset, no build command and the repository root as the output directory. You can also use [Vercel Drop](https://vercel.com/drop). Check each provider’s current free-plan terms.
+
+## Controls
+
+- Press `/`, Ctrl+K or ⌘K for the command palette.
+- The theme button saves a manual choice. The palette offers a system-theme option.
+- The language button and footer selector switch English and Czech.
+- Either pause button stops ambient motion across the site. Reduced-motion preferences are respected automatically.
+- Escape closes dialogs. Case studies and the contact form use native dialogs with focus containment.
+
+## Design and source
+
+Read [DESIGN.md](DESIGN.md) for the visual tokens, responsive rules, motion timings and interaction behavior.
+
+- `src/design.css` — visual tokens, layout and motion
+- `src/styles.css` — shared components and case-study styles
+- `src/app.js` — console, search, motion, contact and navigation
+- `src/cases.js` and `src/projects-ui.js` — case studies and project index
 - `src/art.js` — original technical SVG illustrations
-- `src/i18n.js` — English and Czech interface labels
-- `src/app.js` — filters, views, dialogs, command palette, theme and clipboard
-- `src/styles.css` — tokens, responsive layout and accessibility styles
-- `assets/` — favicon and social preview
-
-Use Ctrl+K or ⌘K for the command palette. The theme button switches between dark and light. The palette also offers a system-theme setting. Language and theme preferences are stored locally. Case studies open in native dialogs with Escape and focus containment.
+- `src/data.js` and `src/workspace-data.js` — editable content
+- `assets/files/` — illustrative downloadable files
