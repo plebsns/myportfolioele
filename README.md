@@ -49,6 +49,10 @@ Interface translations live in `src/i18n.js` and `src/locale.js`. Technical cont
 - The language button and footer selector switch English and Czech.
 - Either pause button stops ambient motion across the site. Reduced-motion preferences are respected automatically.
 - Escape closes dialogs. Case studies and the contact form use native dialogs with focus containment.
+- Detail views have shareable hashes such as `#project/prj-001`. Browser Back returns to the previous view.
+- Save builds to the local bookmark list and use the Saved filter to find them again.
+- Add `comparison: { before: "assets/...", after: "assets/..." }`, `gallery` paths or a local `video` path to a project to replace sample previews.
+- Inspector filter rules and motion preferences are stored locally.
 
 ## Design and source
 

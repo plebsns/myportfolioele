@@ -6,20 +6,25 @@ test("page renders and handles core controls", async () => {
   const elements=new Map(), listeners=new Map(), storage=new Map();
   class Element {
     constructor() { this.dataset={}; this.attrs={}; this.handlers={}; this.value=""; this.open=false;
-      this.classList={add(){},remove(){},toggle(){}}; }
+      this.style={setProperty(){}};
+      this.classList={add(){},remove(){},toggle(){},contains(){return false}}; }
     addEventListener(k,f) { this.handlers[k]=f; }
     setAttribute(k,v) { this.attrs[k]=v; }
     getAttribute(k) { return this.attrs[k]; }
     querySelector() { return new Element(); }
     querySelectorAll() { return []; }
+    getBoundingClientRect() { return {top:1000,bottom:1064,height:64,left:0,right:100}; }
     showModal() { this.open=true; }
     close() { this.open=false; }
     focus() {}
   }
   const get=s=>{ if(!elements.has(s)) elements.set(s,new Element()); return elements.get(s); };
-  globalThis.document={documentElement:{dataset:{theme:"dark"}},body:new Element(),querySelector:get,querySelectorAll:()=>[],
-    createTreeWalker:()=>({nextNode:()=>false}),addEventListener:(k,f)=>listeners.set(k,f)};
-  globalThis.window={};
+  globalThis.document={title:"Portfolio",documentElement:{dataset:{theme:"dark"},style:{setProperty(){}},scrollHeight:3000},body:new Element(),querySelector:get,querySelectorAll:()=>[],
+    createTreeWalker:()=>({nextNode:()=>false}),addEventListener:(k,f)=>listeners.set(k,[...(listeners.get(k)||[]),f])};
+  globalThis.window={scrollY:0,innerHeight:800,scrollTo(){}};
+  globalThis.innerHeight=800;
+  globalThis.location={hash:"",pathname:"/",search:""};
+  globalThis.history={state:null,pushState(s,_,h){this.state=s;location.hash=h},replaceState(s,_,h){this.state=s;location.hash=h},back(){}};
   globalThis.NodeFilter={SHOW_TEXT:4};
   globalThis.MutationObserver=class { observe(){} };
   globalThis.addEventListener=()=>{};
@@ -34,8 +39,12 @@ test("page renders and handles core controls", async () => {
   assert.match(get("#project-results").innerHTML,/<table>/);
   get("#theme-toggle").handlers.click();
   assert.equal(document.documentElement.dataset.theme,"dark");
-  listeners.get("click")({target:{closest:()=>({dataset:{open:"PRJ-001"},hasAttribute:()=>false})}});
-  assert.equal(get("#case-dialog").open,true);
-  assert.match(get("#case-content").innerHTML,/Root cause/);
-  assert.match(get("#case-content").innerHTML,/Carrier PCB/);
+  const button={dataset:{open:"PRJ-001"},hasAttribute:()=>false};
+  const event={target:{closest:s=>s==="button,a"?button:null}};
+  for(const listener of listeners.get("click"))listener(event);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(location.hash,"#project/prj-001");
+  assert.equal(get("#theater-dialog").open,true);
+  assert.match(get("#theater-content").innerHTML,/Root cause/);
+  assert.match(get("#theater-content").innerHTML,/Carrier PCB/);
 });

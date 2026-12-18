@@ -50,10 +50,21 @@ export const quotes=[
 ];
 export const highlightMetrics=[["24+","[PLACEHOLDER: builds and assemblies tested]"],["100%","[PLACEHOLDER: hands-on end-to-end builds]"]];
 export const downloads=[
-  ["Engineering CV","PDF","v0.1","[PLACEHOLDER: replace with your CV]","assets/files/sample-cv.pdf"],
-  ["PCB review bundle","ZIP","v1.2","Sample schematic and BOM. No fabrication Gerbers included.","assets/files/pcb-review.zip"],
-  ["Printed fit coupon","SCAD","v0.1","Editable parametric clearance coupon.","assets/files/fit-coupon.scad"],
-  ["Firmware & pinout notes","MD","v1.0","Example interface map and bring-up checklist.","assets/files/pinout-notes.md"]
+  ["Engineering CV","PDF","v0.1","[PLACEHOLDER: replace with your CV]","assets/files/sample-cv.pdf","cv"],
+  ["PCB review bundle","ZIP","v1.2","Sample schematic and BOM. No fabrication Gerbers included.","assets/files/pcb-review.zip","pcb-review"],
+  ["Printed fit coupon","SCAD","v0.1","Editable parametric clearance coupon.","assets/files/fit-coupon.scad","fit-coupon"],
+  ["Firmware & pinout notes","MD","v1.0","Example interface map and bring-up checklist.","assets/files/pinout-notes.md","pinout"]
+];
+export const pinoutRows=[
+  ["I2C SDA","GPIO21","Check pull-up voltage"],
+  ["I2C SCL","GPIO22","Check rise time"],
+  ["PWM","GPIO18","Verify inactive state"],
+  ["Encoder A","GPIO32","Check direction"],
+  ["Encoder B","GPIO33","Check quadrature phase"]
+];
+export const labRules=[
+  {id:"faults",label:"Include fault logs",notes:["bus","brownout","auto"]},
+  {id:"cad",label:"Include CAD notes",notes:["cad"]}
 ];
 export const faqs=[
   ["What is in the toolchain?","The sample workflow uses KiCad for PCB layout, C/C++ for firmware and parametric CAD for printed parts. Update these tools to reflect your own work."],

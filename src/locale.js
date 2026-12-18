@@ -1,6 +1,19 @@
 // Interface translations. Project descriptions remain in their authored language.
 import {lang} from "./ui.js";
 const cs={
+  "Back to overview":"Zpět na přehled","Copy":"Kopírovat","Copy spec":"Kopírovat údaj","Copy row":"Kopírovat řádek",
+  "Copy snippet":"Kopírovat ukázku","Copy commands":"Kopírovat příkazy","Copy pinout":"Kopírovat zapojení",
+  "Include fault logs":"Zahrnout záznamy chyb","Include CAD notes":"Zahrnout poznámky CAD",
+  "Inspect release":"Prohlédnout verzi","Save build":"Uložit projekt","Saved":"Uloženo","Lab & Bench":"Laboratoř a pracovní stůl",
+  "Demo preview":"Ukázka projektu","Related files":"Související soubory","At a glance":"Přehled",
+  "BOM highlights":"Výběr součástek","Build resources":"Zdroje projektu","Revision comparison":"Porovnání revizí",
+  "System architecture":"Architektura systému","Hardware & PCB":"Hardware a PCB","Firmware & control":"Firmware a řízení",
+  "Mechanical & 3D printing":"Mechanika a 3D tisk","Revision history & debugging":"Historie revizí a ladění",
+  "Previous build":"Předchozí projekt","Next build":"Další projekt","Bench note":"Poznámka z laboratoře",
+  "Snippet":"Ukázka","Example CLI commands":"Ukázkové příkazy CLI","Example pinout":"Ukázkové zapojení",
+  "Release notes":"Poznámky k vydání","File details":"Podrobnosti souboru","Download file":"Stáhnout soubor",
+  "Related build":"Související projekt","Demo preview":"Ukázka projektu","Play walkthrough":"Přehrát ukázku",
+  "Pause walkthrough":"Pozastavit ukázku","Resume walkthrough":"Pokračovat v ukázce","Replay walkthrough":"Přehrát znovu",
   "Skip to content":"Přeskočit na obsah","Portfolio home":"Domů","LAB UPDATE":"NOVINKA Z LABORATOŘE",
   "Motor driver PCB · REV 1.2":"PCB motorového budiče · REV 1.2","Builds & PCB":"Projekty a PCB","All builds":"Všechny projekty",
   "PCB & Electronics":"PCB a elektronika","Firmware":"Firmware","Robotics & Auto":"Robotika a automatizace",
@@ -60,7 +73,7 @@ const originals=new WeakMap(),attrs=new WeakMap();
 function translateText(node){
   if(node.parentElement?.closest("script,style,pre,svg,code"))return;
   if(!originals.has(node)) originals.set(node,node.data);
-  const original=originals.get(node),trim=original.trim(),key=trim.replace(/\s*→$|\s*↑$/,"");
+  const original=originals.get(node),trim=original.trim(),key=trim.replace(/^[←☆★▷Ⅱ]\s*/,"").replace(/\s*→$|\s*↑$/,"");
   const translated=lang==="cs"&&cs[key]?trim.replace(key,cs[key]):trim;
   const value=original.replace(trim,translated);
   if(node.data!==value)node.data=value;

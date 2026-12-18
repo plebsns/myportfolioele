@@ -79,6 +79,18 @@ The pause controls stop ambient motion across the page and finish pending reveal
 - Native dialogs contain focus and close with Escape. Focus rings use the theme link color. Status is expressed with text as well as color.
 - The contact form validates fields inline and prepares a mailto draft once a real address is configured. The visitor reviews and sends it in their email client.
 
+## Navigation and theater views
+
+- The sticky header carries a 3px reading bar. A passive, frame-coalesced scroll handler updates its scale and the circular back-to-top ring. The ring appears after the hero leaves the viewport.
+- Navigation underlines grow from the left over 280ms. Scrollspy highlights the current section. The selected build domain determines which project navigation group is active.
+- Dialogs enter with a 14px lift and 0.95 scale over 300ms. Backdrops fade and blur. Closing waits for a 200ms exit before closing the native dialog. The mobile drawer slides from the right.
+- Projects, notes, file releases and demos have full-viewport views with sticky breadcrumbs. Shareable hashes include `#project/prj-001`, `#note/power`, `#file/pcb-review` and `#demo/prj-001`.
+- Browser Back and Escape return to the overview. Moving between details replaces the current detail history entry. Direct links return to the project index when closed.
+- The project theater pairs a visual with a sidebar of specifications, BOM rows and resource actions. Gallery thumbnails update the visual. A configured local video can replace the illustrated demo walkthrough.
+- The revision comparison uses a native range input over two layers. Add `comparison: { before: "assets/...", after: "assets/..." }` to a project to use real revision images. The default drawings are illustrative.
+- Specs, BOM rows, snippets, example commands and pinouts have copy actions. Saved builds and inspector filter rules persist in local storage. The Saved filter opens the bookmarked set.
+- Fine-pointer cards receive a soft cursor-positioned glow. Touch devices retain their normal card styles.
+
 ## Editing
 
 Edit `src/data.js` for the profile, projects, equipment and bench entries. Edit `src/workspace-data.js` for console notes, quotes, metrics, downloads and FAQ. Replace all marked sample content and assets with verified material. Original technical artwork lives in `src/art.js`.

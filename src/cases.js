@@ -1,39 +1,90 @@
 import {projects} from "./data.js";
-import {$,$$,escape,t,icon,status} from "./ui.js";
-function table(rows,heads=[]) {
-  return `<div class="table-wrap spec-table"><table>${heads.length?`<thead><tr>${heads.map(h=>`<th>${escape(h)}</th>`).join("")}</tr></thead>`:""}<tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${escape(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+import {buildState} from "./build-status.js";
+import {illustration} from "./art.js";
+import {escape as esc,t,icon,status} from "./ui.js";
+
+export function copyButton(value,label="Copy"){
+  return `<button class="copy-mini" data-copy-text="${esc(value)}" aria-label="${esc(label)}">${esc(label)}</button>`;
 }
-function section(title,html) { return `<section class="case-section"><h3>${escape(title)}</h3>${html}</section>`; }
-function revisionRows(p) {
-  return p.revisions;
+function section(title,html){
+  return `<section class="theater-section"><h2>${esc(title)}</h2>${html}</section>`;
 }
-export function openProject(id) {
-  const p=projects.find(x=>x.id===id); if(!p) return;
-  if($("#palette-dialog").open) $("#palette-dialog").close();
-  const idx=projects.indexOf(p), labels=p.blocks.map(b=>b[0]);
-  const descriptions=p.blocks.map(b=>b[1]);
-  const links=Object.entries(p.links||{}).filter(([,v])=>/^https?:\/\//.test(v)||/^assets\/[\w./-]+$/.test(v));
-  $("#case-content").innerHTML=`<div class="dialog-head"><div><div class="eyebrow">${escape(p.id)} / ${escape(t("caseLabel"))}</div><h2>${escape(p.title)}</h2></div><button class="icon-button" data-close="case-dialog" aria-label="${escape(t("close"))}">${icon("close")}</button></div>
-    <div class="chips">${status(p.status)} <span class="chip">REV ${escape(p.rev)}</span><span class="chip">${p.year}</span><span class="chip">[PLACEHOLDER: role / team]</span><span class="chip">[PLACEHOLDER: time / BOM cost]</span></div>
-    <p class="micro">${escape(t("sample"))}</p>
-    ${links.length?`<div class="contact-actions">${links.map(([l,u])=>`<a class="case-link" href="${escape(u)}" target="_blank" rel="noopener noreferrer">${escape(l)} ${icon("external")}</a>`).join("")}</div>`:'<p class="micro">[PLACEHOLDER: GitHub / schematic / Gerbers / CAD / demo links]</p>'}
-    ${section(t("overview"),[["problem",p.problem],["constraints",p.constraints],["solution",p.solution]].map(([k,v])=>`<p><strong>${escape(t(k))} · </strong>${escape(v)}</p>`).join(""))}
-    ${section(t("specs"),table(p.specs,[t("parameter"),t("value")]))}
-    ${section(t("architecture"),`<div class="diagram" role="group" aria-label="System blocks">${labels.map((l,i)=>`<button data-block="${i}" aria-pressed="${i===0}">${escape(l)}</button>`).join('<span aria-hidden="true">→</span>')}</div><p id="block-description">${escape(descriptions[0])}</p>`)}
-    ${section(t("hardware"),`<p>${escape(p.hardware)}</p>`)}
-    ${section(t("firmware"),`<p>${escape(p.firmware)}</p>`)}
-    ${section(t("mechanical"),`<p>${escape(p.mechanical)}</p>`)}
-    ${section(t("bom"),table(p.bom,["component","part","package","purpose","qty"].map(t)))}
-    ${section(t("revisions"),revisionRows(p).map(([rev,label,issue,cause,fix])=>`<div class="revision"><strong>v${escape(rev)} / ${escape(label)}</strong><p><b>${escape(t("issue"))} · </b>${escape(issue)}</p><p><b>${escape(t("cause"))} · </b>${escape(cause)}</p><p><b>${escape(t("fix"))} · </b>${escape(fix)}</p></div>`).join(""))}
-    ${section(t("gallery"),`<div class="case-gallery">${t("galleryLabels").map((l,i)=>p.gallery?.[i]?`<figure><img loading="lazy" src="${escape(p.gallery[i])}" alt="${escape(l)}"><figcaption>${escape(l)}</figcaption></figure>`:`<div class="gallery-slot">[PLACEHOLDER]<br>${escape(l)}</div>`).join("")}</div>`)}
-    <div class="case-nav"><button class="case-link" data-open="${projects[(idx+projects.length-1)%projects.length].id}">← ${escape(t("previous"))}</button><button class="case-link" data-open="${projects[(idx+1)%projects.length].id}">${escape(t("next"))} →</button></div>`;
-  const dialog=$("#case-dialog"); dialog.setAttribute("aria-label",p.title);
-  if(!dialog.open) dialog.showModal();
-  dialog.scrollTop=0;
-  dialog.querySelector("[data-close]").focus();
-  const descriptionsByBlock=descriptions;
-  $$(".diagram [data-block]").forEach(b=>b.addEventListener("click",()=>{
-    $$(".diagram [data-block]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
-    $("#block-description").textContent=descriptionsByBlock[+b.dataset.block];
-  }));
+function specRows(rows){
+  return `<div class="spec-list">${rows.map(([key,value])=>`<div class="spec-row copy-row"><span><b>${esc(key)}</b><br>${esc(value)}</span>${copyButton(key+": "+value,"Copy spec")}</div>`).join("")}</div>`;
+}
+function bomRows(rows){
+  return `<div class="spec-list">${rows.map(r=>`<div class="spec-row copy-row"><span><b>${esc(r[0])}</b> · ${esc(r[1])}<br>${esc(r[2])} · ${esc(r[3])} · Qty ${esc(r[4])}</span>${copyButton(r.join(" | "),"Copy row")}</div>`).join("")}</div>`;
+}
+// Conceptual drawings make the comparison useful even before real revision photos are supplied.
+function revisionDrawing(kind,refined){
+  const ink="#52675a", accent=refined?"#398360":"#b77b45";
+  const label=refined?"Refined concept":"Earlier concept";
+  const drawing=kind==="cad"
+    ?`<path d="M110 100h420v165H110z" fill="#b5c5a7" stroke="${ink}" stroke-width="3"/>
+       <circle cx="320" cy="181" r="${refined?54:43}" fill="#f2e7d3" stroke="${accent}" stroke-width="5"/>
+       <circle cx="320" cy="181" r="44" fill="none" stroke="#667363" stroke-dasharray="6 5" stroke-width="2"/>
+       <path d="M205 181h230M320 75v212" stroke="${ink}" stroke-dasharray="5 6" opacity=".6"/>
+       <text x="320" y="306" text-anchor="middle">${refined?"Clearance added to bore":"Tight insert bore"}</text>`
+    :`<g stroke="${ink}" stroke-width="4" fill="none" stroke-linejoin="round">
+       <path d="M65 165h110m95 0h95m95 0h100"/>
+       <rect x="175" y="132" width="95" height="66" rx="8" fill="#c6d4ba"/>
+       <rect x="365" y="132" width="95" height="66" rx="8" fill="#d9c8a9"/>
+       <path d="${refined?"M125 165V75h150":"M315 165v-65h60"}"/>
+       ${refined?'<rect x="275" y="48" width="100" height="54" rx="8" fill="#c6d4ba"/><path d="M375 75h130v90"/>':""}
+       </g><g font-size="16"><text x="222" y="171" text-anchor="middle">Driver</text>
+       <text x="412" y="171" text-anchor="middle">Motor</text>
+       <text x="320" y="275" text-anchor="middle">${refined?"Separate logic rail + bulk cap":"Shared supply path"}</text>
+       ${refined?'<text x="325" y="80" text-anchor="middle">Logic</text>':""}</g>`;
+  return `<svg viewBox="0 0 640 360" role="img" aria-label="${label} schematic" xmlns="http://www.w3.org/2000/svg">
+    <rect width="640" height="360" fill="#e7e9d8"/>
+    <g fill="#425347" font-family="monospace" font-size="14"><text x="24" y="30">${label.toUpperCase()} / SAMPLE</text>${drawing}</g></svg>`;
+}
+function compare(p){
+  const kind=p.domains.includes("3D Printing & CAD")?"cad":"pcb";
+  const before=p.comparison?.before,after=p.comparison?.after;
+  const imagePath=s=>typeof s==="string"&&/^assets\/[\w./-]+$/.test(s);
+  const earlier=imagePath(before)?`<img src="${esc(before)}" alt="Earlier revision">`:revisionDrawing(kind,false);
+  const refined=imagePath(after)?`<img src="${esc(after)}" alt="Refined revision">`:revisionDrawing(kind,true);
+  return section("Revision comparison",`<p>Drag the divider or use the arrow keys to compare these illustrative revision diagrams.</p>
+    <div class="revision-compare">
+      <div class="compare-layer">${refined}</div>
+      <div class="compare-layer before">${earlier}</div>
+      <div class="compare-divider"></div>
+      <input type="range" min="0" max="100" value="50" data-compare aria-label="Earlier revision visibility">
+    </div><div class="compare-labels"><span>v1 / Earlier</span><span>v2 / Refined</span></div>`);
+}
+export function projectBody(p){
+  const idx=projects.indexOf(p),state=buildState[p.id],links=Object.entries(p.links||{})
+    .filter(([,v])=>/^https?:\/\//.test(v)||/^assets\/[\w./-]+$/.test(v));
+  const visual=p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}">`:illustration(p.art);
+  return `<div class="theater-intro"><div class="eyebrow">${esc(p.id)} / BUILD CASE STUDY</div>
+      <h1 id="theater-title" tabindex="-1">${esc(p.title)}</h1><p>${esc(p.summary)}</p>
+      <div class="chips">${status(p.status)} <span class="chip">REV ${esc(p.rev)}</span><span class="chip">${p.year}</span></div>
+    </div>
+    <div class="theater-layout"><div class="theater-main">
+      <figure class="theater-panel"><div class="theater-visual">${visual}</div><figcaption class="visual-caption">${p.image?"Project assembly":"[PLACEHOLDER: original illustration · replace with build photos]"}</figcaption></figure>
+      ${section("Overview",`<p><b>Problem</b> · ${esc(p.problem)}</p><p><b>Constraints</b> · ${esc(p.constraints)}</p><p><b>Solution</b> · ${esc(p.solution)}</p>`)}
+      ${section("System architecture",`<div class="diagram" role="group" aria-label="System blocks">${p.blocks.map(([l],i)=>`<button data-system-block="${i}" aria-pressed="${i===0}">${esc(l)}</button>`).join('<span aria-hidden="true">→</span>')}</div><p id="block-description">${esc(p.blocks[0][1])}</p>`)}
+      ${section("Hardware & PCB",`<p>${esc(p.hardware)}</p>`)}
+      ${section("Firmware & control",`<p>${esc(p.firmware)}</p>`)}
+      ${section("Mechanical & 3D printing",`<p>${esc(p.mechanical)}</p>`)}
+      ${p.comparison||["robot","pcb","gripper","dryer"].includes(p.art)?compare(p):""}
+      ${section("Revision history & debugging",p.revisions.map(([rev,label,issue,cause,fix])=>`<div class="revision"><strong>v${esc(rev)} / ${esc(label)}</strong><p><b>Observed</b> · ${esc(issue)}</p><p><b>Root cause</b> · ${esc(cause)}</p><p><b>Fix</b> · ${esc(fix)}</p></div>`).join(""))}
+      ${section("Gallery",`<div class="case-gallery">${["Assembly","PCB top","PCB bottom","Wiring","CAD","Test capture"].map((l,i)=>p.gallery?.[i]?`<button class="gallery-thumb" data-gallery="${i}"><img src="${esc(p.gallery[i])}" alt="${esc(l)}"></button>`:`<div class="gallery-slot">[PLACEHOLDER]<br>${l}</div>`).join("")}</div>`)}
+      <div class="theater-nav"><a class="case-link" data-route href="#project/${projects[(idx+projects.length-1)%projects.length].id.toLowerCase()}">← Previous build</a><a class="case-link" data-route href="#project/${projects[(idx+1)%projects.length].id.toLowerCase()}">Next build →</a></div>
+    </div><aside class="theater-side">
+      <div class="info-panel"><h2>At a glance</h2><p class="build-stage ${p.status!=="VERIFIED"?"is-active":""}">${esc(state?.label||p.status)}</p><div class="chips">${status(p.status)} <span class="chip">REV ${esc(p.rev)}</span></div>${specRows(p.specs)}</div>
+      <div class="info-panel"><h2>BOM highlights</h2>${bomRows(p.bom)}</div>
+      <div class="info-panel"><h2>Build resources</h2><div class="theater-actions">
+        <a class="button secondary" data-route href="#demo/${p.id.toLowerCase()}">▷ Demo preview</a>
+        <button class="bookmark-button" data-bookmark="${p.id}">☆ Save build</button>
+        <a class="button secondary" data-route href="#file/${p.domains.includes("3D Printing & CAD")?"fit-coupon":p.domains.includes("PCB & Electronics")?"pcb-review":"pinout"}">Related files →</a>
+        ${links.map(([l,u])=>`<a class="case-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)} ↗</a>`).join("")}
+      </div>${links.length?"":'<p class="micro">[PLACEHOLDER: project links]</p>'}</div>
+    </aside></div>`;
+}
+export function selectBlock(p,index){
+  const block=p.blocks[index];if(!block)return;
+  document.querySelectorAll("[data-system-block]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.systemBlock===index)));
+  document.querySelector("#block-description").textContent=block[1];
 }

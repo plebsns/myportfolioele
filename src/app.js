@@ -1,19 +1,30 @@
 import {profile,projects,lab,equipment,bench} from "./data.js";
-import {views,sessions,notes,snippets,stack,quotes,highlightMetrics,downloads,faqs} from "./workspace-data.js";
+import {views,sessions,notes,snippets,stack,quotes,highlightMetrics,downloads,faqs,labRules} from "./workspace-data.js";
 import {$,$$,escape as esc,icon,hydrateIcons,read,save,lang,setLanguage,t} from "./ui.js";
-import {initProjects,selectDomain,renderFilters,renderProjects} from "./projects-ui.js";
-import {openProject} from "./cases.js";
+import {initProjects,selectDomain,renderFilters,renderProjects,refreshSaved} from "./projects-ui.js";
+import {openProject,openDetail,initTheater,fileIds} from "./theater.js";
+import {initWorkshop,closeDialog,copyText} from "./workshop.js";
+import {initNavigation} from "./navigation.js";
+import {benchStage,stageNames} from "./build-status.js";
 import {localize,watchLocale} from "./locale.js";
 
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const scheme=matchMedia("(prefers-color-scheme: dark)");
 let theme=read("theme","system"), paused=read("motion-paused","false")==="true", view="home", quote=0;
 let commandIndex=0,commands=[],toastTimer,scrollFrame=0;
+let rules={faults:true,cad:true};
+try{rules={...rules,...JSON.parse(read("lab-rules","{}"))}}catch{}
 const noteById=id=>notes.find(n=>n.id===id);
+const availableNotes=()=>notes.filter(n=>labRules.every(r=>rules[r.id]||!r.notes.includes(n.id)));
 function toast(message){
-  const el=$("#toast");el.textContent=message;el.classList.add("visible");
+  const el=$("#toast"),host=$$("dialog[open]").at(-1)||document.body;
+  if(el.parentElement!==host)host.append(el);
+  el.textContent=message;el.classList.add("visible");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("visible"),2600);
 }
+document.addEventListener("close",e=>{
+  const el=$("#toast");if(e.target.contains(el))document.body.append(el);
+},true);
 function setTheme(mode){
   theme=mode;save("theme",mode);
   const actual=mode==="system"?(scheme.matches?"dark":"light"):mode;
@@ -36,15 +47,15 @@ function finishReveals(){
 }
 async function copyEmail(){
   if(profile.email.includes("[PLACEHOLDER")){toast(t("noEmail"));return}
-  try{await navigator.clipboard.writeText(profile.email);toast(t("copied"))}
-  catch{toast("Email: "+profile.email)}
+  await copyText(profile.email,toast);
 }
 function renderConsole(){
   $("#console-nav").innerHTML=views.map(([id,glyph,label])=>`<button class="console-nav-item" data-view="${id}" aria-pressed="${view===id}"><span class="nav-glyph" aria-hidden="true">${glyph}</span>${esc(label)}</button>`).join("");
   $("#session-list").innerHTML=sessions.map(([id])=>`<button class="session-item" data-session="${id}" aria-pressed="false">${esc(id)}</button>`).join("");
   $("#console-view-title").textContent=views.find(v=>v[0]===view)?.[2]||"Home";
-  const visible=view==="home"?notes.slice(0,3):notes.filter(n=>n.view===view);
-  const list=visible.length?visible:notes.slice(0,3);
+  const allowed=availableNotes();
+  const visible=view==="home"?allowed.slice(0,3):allowed.filter(n=>n.view===view);
+  const list=visible.length?visible:allowed.slice(0,3);
   $("#quick-actions").innerHTML=list.map(n=>`<button class="quick-card" data-note="${n.id}"><span class="glyph-box" aria-hidden="true">${esc(n.glyph)}</span><b>${esc(n.title)}</b><small>${esc(n.summary)}</small></button>`).join("");
 }
 function chooseView(id){
@@ -55,7 +66,8 @@ function chooseView(id){
 }
 function showNote(id){
   const n=noteById(id);if(!n)return;
-  $("#console-results").innerHTML=`<h3>${esc(n.title)}</h3><p>${esc(n.detail)}</p><button data-open="${n.project}">Open ${n.project} →</button>`;
+  $("#console-results").innerHTML=`<h3>${esc(n.title)}</h3><p>${esc(n.detail)}</p>
+    <button data-open="${n.project}">Open ${n.project} →</button> · <a class="case-link" data-route href="#note/${n.id}">Open full note →</a>`;
   $("#inspect-input").value=n.title;
 }
 function showSession(id){
@@ -65,14 +77,15 @@ function showSession(id){
   $("#console-results").innerHTML=`<h3>${esc(s[2])}</h3><p>${esc(s[3])}</p><button data-open="${s[4]}">Inspect ${s[4]} →</button>`;
 }
 function searchNotes(query){
-  if(/brownout|brown.out/i.test(query)){showNote("brownout");$("#inspect-input").value=query;return}
-  if(/pla/i.test(query)&&/petg/i.test(query)&&/asa/i.test(query)){
+  const allowed=availableNotes();
+  if(/brownout|brown.out/i.test(query)&&allowed.some(n=>n.id==="brownout")){showNote("brownout");$("#inspect-input").value=query;return}
+  if(rules.cad&&/pla/i.test(query)&&/petg/i.test(query)&&/asa/i.test(query)){
     $("#console-results").innerHTML="<h3>Material fit comparison</h3><p>PLA is easy to print and stiff but softens at lower temperatures. PETG offers more ductility. ASA suits warmer outdoor service with an enclosed print process. Measure a clearance coupon for each material and printer profile.</p><button data-open='PRJ-004'>Open PRJ-004 →</button>";return;
   }
   const stop=new Set(["show","the","and","vs","compare","inspect","fix","v1","v2","to","a","with","for","driver","circuit"]);
   const words=query.toLowerCase().replace(/[^a-z0-9]+/g," ").split(/\s+/).filter(w=>w.length>1&&!stop.has(w));
-  const ranked=notes.map(n=>({n,score:words.reduce((a,w)=>a+(n.terms.includes(w)||n.title.toLowerCase().includes(w)?1:0),0)})).sort((a,b)=>b.score-a.score);
-  if(!words.length||!ranked[0].score){
+  const ranked=allowed.map(n=>({n,score:words.reduce((a,w)=>a+(n.terms.includes(w)||n.title.toLowerCase().includes(w)?1:0),0)})).sort((a,b)=>b.score-a.score);
+  if(!words.length||!ranked[0]?.score){
     $("#console-results").innerHTML="<h3>No matching notes</h3><p>Try PCB, I2C, brownout, PETG, PID or MQTT.</p>";return;
   }
   showNote(ranked[0].n.id);$("#inspect-input").value=query;
@@ -115,16 +128,20 @@ function renderContent(){
     ["Compare filaments","Compare PLA vs PETG vs ASA tolerances"],
     ["Power protection","Inspect power rail & protection circuit"]
   ].map(([label,q])=>`<button class="preset" data-query="${esc(q)}">${esc(label)} ↗</button>`).join("");
+  $("#lab-rules").innerHTML=labRules.map(r=>`<label><input type="checkbox" data-lab-rule="${r.id}" ${rules[r.id]?"checked":""}> ${esc(r.label)}</label>`).join("");
   $("#snippet-cards").innerHTML=snippets.map(([title,id,summary,action])=>{
     const n=noteById(id);
-    return `<article class="snippet-card" data-reveal><div class="glyph-box" aria-hidden="true">${esc(n.glyph)}</div><pre class="snippet-code">${esc(n.code)}</pre><h3>${esc(title)}</h3><p>${esc(summary)}</p><button class="case-link" data-note-jump="${id}">${esc(action)} →</button></article>`;
+    return `<article class="snippet-card" data-reveal data-card-route="#note/${id}"><div class="glyph-box" aria-hidden="true">${esc(n.glyph)}</div>
+      <div class="snippet-code-wrap"><pre class="snippet-code" id="snippet-${id}">${esc(n.code)}</pre><button class="copy-mini" data-copy-target="snippet-${id}">Copy</button></div>
+      <h3>${esc(title)}</h3><p>${esc(summary)}</p><a class="case-link" data-route href="#note/${id}">${esc(action)} →</a></article>`;
   }).join("");
   $("#tile-band").innerHTML=Array.from({length:96},(_,i)=>`<i style="opacity:${(.55+(i%7)*.065).toFixed(2)}"></i>`).join("");
   $("#metric-stack").innerHTML=highlightMetrics.map(([n,label])=>`<article class="metric-tile"><strong data-number="${esc(n)}">${esc(n)}</strong><span class="metric-caption">${esc(label)}</span></article>`).join("");
   renderQuote();renderConsole();
-  $("#download-list").innerHTML=downloads.map(([title,format,rev,desc,url])=>`<article class="download-card" data-reveal><span class="file-tag">${esc(format)} / ${esc(rev)}</span><h3>${esc(title)}</h3><p>${esc(desc)}</p><a class="case-link" href="${esc(url)}" download data-download="${esc(title)}">Download file →</a></article>`).join("");
+  $("#download-list").innerHTML=downloads.map(([title,format,rev,desc],i)=>`<article class="download-card" data-reveal data-card-route="#file/${fileIds[i]}"><span class="file-tag">${esc(format)} / ${esc(rev)}</span><h3>${esc(title)}</h3><p>${esc(desc)}</p><a class="case-link" data-route href="#file/${fileIds[i]}">Inspect release →</a></article>`).join("");
   $("#lab-content").innerHTML=`<div class="lab-grid">${lab.map(([title,...lines])=>`<article class="info-panel" data-reveal><h3>${esc(title)}</h3>${lines.map(l=>`<p>${esc(l)}</p>`).join("")}</article>`).join("")}</div><div class="info-panel inventory"><h3>Instrument inventory</h3><div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Model / specification</th></tr></thead><tbody>${equipment.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
-  $("#bench-content").innerHTML=bench.map(([title,state,date,next,id])=>`<article class="info-panel" data-reveal><span class="status wip">${esc(state)}</span><h3>${esc(title)}</h3><div class="bench-date">UPDATED ${esc(date)}</div><p>${esc(next)}</p><div class="bench-stages">SPEC → CAD → PCB → CODE → TEST</div><button class="case-link" data-open="${esc(id)}">${esc(id)} →</button></article>`).join("");
+  $("#bench-content").innerHTML=bench.map(([title,state,date,next,id])=>`<article class="info-panel" data-reveal><span class="status wip">${esc(state)}</span><h3>${esc(title)}</h3><div class="bench-date">UPDATED ${esc(date)}</div><p>${esc(next)}</p>
+    <div class="bench-stages" aria-label="Build stage">${stageNames.map(s=>`<span class="${benchStage[id]===s?"current":""}">${s}</span>`).join("")}</div><button class="case-link" data-open="${esc(id)}">${esc(id)} →</button></article>`).join("");
   $("#about-content").innerHTML=`<div class="about-grid"><article class="info-panel"><h3>${esc(profile.name)} · ${esc(profile.title)}</h3><p>${esc(profile.about)}</p></article><article class="info-panel"><h3>Next role</h3><p>${esc(profile.looking)}</p><p>${esc(profile.location)}</p></article></div>`;
   $("#faq-list").innerHTML=faqs.map(([q,a])=>`<details class="faq-item"><summary>${esc(q)}</summary><div class="faq-answer"><div><p>${esc(a)}</p></div></div></details>`).join("");
   $("#contact-content").innerHTML=`<p>For hardware roles, collaboration or a prototype brief, prepare an email directly.</p><div class="contact-actions"><button class="button primary" data-contact>Prepare message →</button><button class="button secondary" data-copy>${icon("copy")} ${esc(t("copy"))}</button>${Object.entries(profile.links).filter(([,v])=>/^https?:\/\//.test(v)||/^assets\/[\w./-]+\.pdf$/i.test(v)).map(([k,v])=>`<a class="button secondary" href="${esc(v)}" target="_blank" rel="noopener noreferrer">${icon(k)} ${esc(k)}</a>`).join("")}</div>`;
@@ -139,7 +156,7 @@ function renderContent(){
     :`<span class="social-placeholder">${icon(k)} ${esc(k)} <small>[PLACEHOLDER: URL]</small></span>`).join("");
   $("#footer-columns").innerHTML=columns.map(([title,links])=>`<div><h3>${esc(title)}</h3>${links.map(([l,url,d])=>`<a href="${esc(url)}"${d?` data-domain="${esc(d)}"`:""}>${esc(l)}</a>`).join("")}${title==="Connect"?social:""}</div>`).join("");
   $("#footer-owner").textContent=`© [PLACEHOLDER: year] ${profile.name} · site-v1.1.0`;
-  $("#mobile-nav").innerHTML=[["Interactive lab","#interactive-lab"],["Builds & PCB","#projects"],["Downloads","#downloads"],["Lab equipment","#lab"],["Workbench","#workbench"],["FAQ","#faq"],["Contact","#contact"]].map(([l,u])=>`<a href="${u}" data-menu-link>${esc(l)}</a>`).join("");
+  $("#mobile-nav").innerHTML=[["Interactive lab","#interactive-lab"],["Builds & PCB","#projects","PCB & Electronics"],["Robotics & Auto","#projects","Robotics"],["3D & CAD","#projects","3D Printing & CAD"],["Downloads","#downloads"],["Lab & Bench","#lab"],["FAQ","#faq"],["Contact","#contact"]].map(([l,u,d])=>`<a href="${u}" data-menu-link ${d?`data-domain="${esc(d)}"`:""}>${esc(l)}</a>`).join("");
   $("#footer-language").value=lang;document.documentElement.lang=lang;
   reveal();
 }
@@ -147,7 +164,7 @@ function paletteList(){
   return [
     ...[["Interactive lab","interactive-lab"],["Projects","projects"],["Downloads","downloads"],["Lab","lab"],["Workbench","workbench"],["FAQ","faq"],["Contact","contact"]].map(([label,id])=>({label,kind:"Section",run:()=>location.hash=id})),
     ...projects.map(p=>({label:p.title,kind:p.id,terms:p.tags.join(" "),run:()=>openProject(p.id)})),
-    ...notes.map(n=>({label:n.title,kind:"Note",terms:n.terms,run:()=>{$("#interactive-lab").scrollIntoView();showNote(n.id)}})),
+    ...notes.map(n=>({label:n.title,kind:"Note",terms:n.terms,run:()=>openDetail("note",n.id)})),
     {label:"Toggle theme",kind:"Theme",run:()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark")},
     {label:"Use system theme",kind:"Theme",run:()=>setTheme("system")},
     {label:t("copy"),kind:"Action",run:copyEmail}
@@ -163,9 +180,15 @@ function openPalette(){
   if($$("dialog[open]").length)return;
   $("#palette-dialog").showModal();$("#palette-search").value="";commandIndex=0;renderPalette();$("#palette-search").focus();
 }
-function runCommand(i){const c=commands[i];if(c){$("#palette-dialog").close();c.run()}}
+async function runCommand(i){const c=commands[i];if(c){await closeDialog($("#palette-dialog"));c.run()}}
 function changeLanguage(v){setLanguage(v);renderContent();renderFilters();renderProjects();localize()}
 $("#inspect-form").addEventListener("submit",e=>{e.preventDefault();searchNotes($("#inspect-input").value)});
+$("#lab-rules").addEventListener("change",e=>{
+  const id=e.target.dataset.labRule;if(!id)return;
+  rules[id]=e.target.checked;save("lab-rules",JSON.stringify(rules));
+  $("#console-results").innerHTML="";renderConsole();
+  toast((e.target.checked?"Included ":"Hidden ")+(labRules.find(r=>r.id===id)?.label||id));
+});
 $("#quote-prev").addEventListener("click",()=>{quote=(quote+quotes.length-1)%quotes.length;renderQuote()});
 $("#quote-next").addEventListener("click",()=>{quote=(quote+1)%quotes.length;renderQuote()});
 $("#theme-toggle").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
@@ -187,7 +210,6 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("button,a");
   if(!b){const card=e.target.closest(".project-card");if(card)openProject(card.querySelector("[data-open]").dataset.open);return}
   const d=b.dataset;
-  if(d.close)$("#"+d.close).close();
   if(d.open)openProject(d.open);
   if(d.filter!==undefined){selectDomain(d.filter);$$("[data-filter]").find(x=>x.dataset.filter===d.filter)?.focus();toast("Build filter · "+d.filter)}
   if(d.domain!==undefined){selectDomain(d.domain);$$(".nav-group[open]").forEach(x=>x.open=false)}
@@ -202,7 +224,7 @@ document.addEventListener("click",e=>{
   if(b.hasAttribute("data-jump-builds"))location.hash="projects";
   if(b.hasAttribute("data-copy"))copyEmail();
   if(b.hasAttribute("data-contact")){$("#contact-form").hidden=false;$("#form-confirmation").hidden=true;$("#contact-dialog").showModal()}
-  if(b.hasAttribute("data-menu-link"))$("#menu-dialog").close();
+  if(b.hasAttribute("data-menu-link"))closeDialog($("#menu-dialog"));
 });
 document.addEventListener("keydown",e=>{
   const editing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)||document.activeElement?.isContentEditable;
@@ -215,7 +237,6 @@ document.addEventListener("keydown",e=>{
     renderPalette();$$(".palette-option")[commandIndex]?.scrollIntoView({block:"nearest"});
   }
 });
-$$("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
 $("#faq-list").addEventListener("toggle",e=>{
   if(e.target.matches(".faq-item")&&e.target.open)toast("FAQ expanded");
 },true);
@@ -247,5 +268,7 @@ addEventListener("scroll",()=>{if(!scrollFrame&&!paused&&!reduced.matches)scroll
 hydrateIcons();setTheme(theme);setMotion(paused);
 if(read("announcement-dismissed","false")==="true")$("#announcement").hidden=true;
 initProjects();renderContent();watchLocale();
+initWorkshop(toast);initNavigation();initTheater();
+document.addEventListener("portfolio:bookmarks",refreshSaved);
 new MutationObserver(()=>reveal($("#project-results"))).observe($("#project-results"),{childList:true,subtree:true});
 reduced.addEventListener("change",()=>{if(reduced.matches)finishReveals()});

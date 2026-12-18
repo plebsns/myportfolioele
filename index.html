@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="src/styles.css">
   <link rel="stylesheet" href="src/design.css">
   <link rel="stylesheet" href="src/cozy.css">
+  <link rel="stylesheet" href="src/workshop.css">
   <title>plebsns // LAB — Engineering portfolio</title>
   <script>
     try {
@@ -36,6 +37,7 @@
     </div>
   </div>
   <header class="site-header">
+    <div class="reading-progress" aria-hidden="true"></div>
     <div class="shell header-inner">
       <a class="brand" href="#top" aria-label="Portfolio home">
         <svg class="brand-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M11 7h14v22H11zM5 11h6m-6 7h6m-6 7h6m14-14h6m-6 7h6m-6 7h6M16 12h5v5h-5zM16 21h5"/></svg>
@@ -45,7 +47,7 @@
         <details class="nav-group"><summary>Builds &amp; PCB</summary><div><a href="#projects" data-domain="all">All builds</a><a href="#projects" data-domain="PCB & Electronics">PCB &amp; Electronics</a><a href="#projects" data-domain="Microcontrollers & Firmware">Firmware</a></div></details>
         <details class="nav-group"><summary>Robotics &amp; Auto</summary><div><a href="#projects" data-domain="Robotics">Robotics</a><a href="#projects" data-domain="Automation">Automation</a></div></details>
         <a href="#projects" data-domain="3D Printing & CAD">3D &amp; CAD</a>
-        <a href="#downloads">Downloads</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+        <a href="#downloads">Downloads</a><a href="#lab">Lab &amp; Bench</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
       </nav>
       <div class="header-actions">
         <button class="search-trigger" id="open-palette" aria-label="Search portfolio"><span data-icon="search"></span><span class="shortcut">/</span></button>
@@ -103,6 +105,7 @@
             <div class="console-heading"><span class="live-indicator"></span><span id="console-view-title">Home</span><svg class="scope-mini" viewBox="0 0 120 28" aria-hidden="true"><path d="M0 21h15V7h22v14h20V7h22v14h20V7h21"/></svg><span class="console-rev">LOCAL / READ ONLY</span></div>
             <form id="inspect-form" class="inspect-form"><label class="sr-only" for="inspect-input">Search hardware notes</label><input id="inspect-input" placeholder="Search a bus, component or revision…" autocomplete="off"><button type="submit" class="button primary">Inspect <span aria-hidden="true">→</span></button></form>
             <div id="presets" class="presets"></div>
+            <div class="lab-rules" id="lab-rules" aria-label="Inspector filters"></div>
             <div id="console-results" class="console-results" aria-live="polite"></div>
             <div id="quick-actions" class="quick-actions"></div>
           </div>
@@ -158,7 +161,6 @@
     </section>
   </main>
   <footer class="site-footer"><div class="shell"><div class="footer-columns" id="footer-columns"></div><div class="footer-bottom"><span id="footer-owner"></span><span><i class="signal-dot"></i> Portfolio online</span><label>Language <select id="footer-language"><option value="en">English</option><option value="cs">Čeština</option></select></label><a href="#top">Back to top ↑</a></div></div></footer>
-  <dialog id="case-dialog" class="case-dialog"><div id="case-content"></div></dialog>
   <dialog id="palette-dialog" class="palette-dialog" aria-label="Command palette"><div class="palette-input"><span data-icon="search"></span><input id="palette-search" placeholder="Search projects or commands…" autocomplete="off" aria-label="Search commands"><button data-close="palette-dialog" class="key-button">ESC</button></div><div id="palette-results" role="listbox" aria-label="Commands"></div><div class="palette-hint">↑ ↓ Navigate <span>↵ Open</span></div></dialog>
   <dialog id="menu-dialog" class="menu-dialog" aria-label="Navigation"><button data-close="menu-dialog" class="icon-button menu-close" aria-label="Close navigation">×</button><nav id="mobile-nav"></nav></dialog>
   <dialog id="contact-dialog" class="form-dialog" aria-label="Contact form"><div class="dialog-head"><h2>Prepare a message</h2><button class="icon-button" data-close="contact-dialog" aria-label="Close">×</button></div><form id="contact-form" novalidate>
@@ -168,6 +170,12 @@
     <label>Message<textarea name="message" rows="4" required></textarea><small class="field-error" data-error="message"></small></label>
     <button class="button primary" type="submit">Prepare email draft →</button>
   </form><div id="form-confirmation" hidden></div></dialog>
+  <dialog id="theater-dialog" class="theater-dialog" aria-label="Workshop detail">
+    <div id="theater-content"></div>
+  </dialog>
+  <button id="back-to-top" class="back-to-top" aria-label="Back to top" hidden>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="ring-track" cx="24" cy="24" r="20"/><circle class="ring-value" cx="24" cy="24" r="20"/><path d="m17 26 7-7 7 7"/></svg>
+  </button>
   <div id="toast" class="toast" role="status"></div>
 </body>
 </html>
