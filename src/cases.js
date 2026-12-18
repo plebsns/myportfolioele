@@ -2,7 +2,8 @@ import {projects} from "./data.js";
 import {buildState} from "./build-status.js";
 import {illustration} from "./art.js";
 import {escape as esc,t,icon,status} from "./ui.js";
-import {firmwareExamples,galleryLabels,galleryDrawing} from "./case-extras.js";
+import {galleryLabels,galleryDrawing} from "./case-extras.js";
+import {layerInspector,sourcePanel,bomExport} from "./inspection-tools.js";
 
 export function copyButton(value,label="Copy"){
   return `<button class="copy-mini" data-copy-text="${esc(value)}" aria-label="${esc(label)}">${esc(label)}</button>`;
@@ -14,7 +15,8 @@ function specRows(rows){
   return `<div class="spec-list">${rows.map(([key,value])=>`<div class="spec-row copy-row"><span><b>${esc(key)}</b><br>${esc(value)}</span>${copyButton(key+": "+value,"Copy spec")}</div>`).join("")}</div>`;
 }
 function bomRows(rows){
-  return `<div class="spec-list">${rows.map(r=>`<div class="spec-row copy-row"><span><b>${esc(r[0])}</b> · ${esc(r[1])}<br>${esc(r[2])} · ${esc(r[3])} · Qty ${esc(r[4])}</span>${copyButton(r.join(" | "),"Copy row")}</div>`).join("")}</div>`;
+  return `<div class="table-wrap"><table><thead><tr><th>Component</th><th>Part / value</th><th>Package</th><th>Purpose</th><th>Qty</th><th>Copy</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}<td>${copyButton(r.join(" | "),"Copy row")}</td></tr>`).join("")}</tbody></table></div>`;
 }
 // Conceptual drawings make the comparison useful even before real revision photos are supplied.
 function revisionDrawing(p,refined){
@@ -56,15 +58,18 @@ export function projectBody(p){
       ${section("Overview",`<p><b>Problem</b> · ${esc(p.problem)}</p><p><b>Constraints</b> · ${esc(p.constraints)}</p><p><b>Solution</b> · ${esc(p.solution)}</p>`)}
       ${section("System architecture",`<div class="diagram" role="group" aria-label="System blocks">${p.blocks.map(([l],i)=>`<button data-system-block="${i}" aria-pressed="${i===0}">${esc(l)}</button>`).join('<span aria-hidden="true">→</span>')}</div><p id="block-description">${esc(p.blocks[0][1])}</p>`)}
       ${section("Hardware & PCB",`<p>${esc(p.hardware)}</p>`)}
-      ${section("Firmware & control",`<p>${esc(p.firmware)}</p>${firmwareExamples[p.id]?`<div class="copyable-code"><div class="copy-row"><span class="micro">Illustrative C++</span>${copyButton(firmwareExamples[p.id],"Copy snippet")}</div><pre>${esc(firmwareExamples[p.id])}</pre></div>`:""}`)}
-      ${section("Mechanical & 3D printing",`<p>${esc(p.mechanical)}</p>`)}
+      ${section("Firmware & control",`<p>${esc(p.firmware)}</p>`)}
+      ${sourcePanel(p)}
+      ${layerInspector(p)}
+      ${section("Mechanical & 3D printing",`<p>${esc(p.mechanical)}</p><p><a class="case-link" data-route href="#file/mount-stl">Inspect the bench mount STL →</a> · <a class="case-link" data-route href="#file/mount-scad">OpenSCAD source →</a></p>`)}
+      ${section("Bill of materials",`${bomRows(p.bom)}<p>${bomExport(p)}</p>`)}
       ${compare(p)}
       ${section("Revision history & debugging",p.revisions.map(([rev,label,issue,cause,fix])=>`<div class="revision"><strong>v${esc(rev)} / ${esc(label)}</strong><p><b>Observed</b> · ${esc(issue)}</p><p><b>Root cause</b> · ${esc(cause)}</p><p><b>Fix</b> · ${esc(fix)}</p></div>`).join(""))}
       ${section("Inspection gallery",`<div class="case-gallery">${galleryLabels.map((l,i)=>`<button class="gallery-thumb" data-gallery="${i}" aria-label="Inspect ${esc(l)}">${p.gallery?.[i]?`<img src="${esc(p.gallery[i])}" alt="${esc(l)}">`:galleryDrawing(p,i)}<span>${esc(l)}</span></button>`).join("")}</div>`)}
       <div class="theater-nav"><a class="case-link" data-route href="#project/${projects[(idx+projects.length-1)%projects.length].id.toLowerCase()}">← Previous build</a><a class="case-link" data-route href="#project/${projects[(idx+1)%projects.length].id.toLowerCase()}">Next build →</a></div>
     </div><aside class="theater-side">
       <div class="info-panel"><h2>At a glance</h2><p class="build-stage ${p.status!=="VERIFIED"?"is-active":""}">${esc(state?.label||p.status)}</p><div class="chips">${status(p.status)} <span class="chip">REV ${esc(p.rev)}</span></div>${specRows(p.specs)}</div>
-      <div class="info-panel"><h2>BOM highlights</h2>${bomRows(p.bom)}</div>
+      <div class="info-panel"><h2>BOM highlights</h2><p>${esc(p.bom.map(r=>r[0]).join(" · "))}</p>${bomExport(p)}</div>
       <div class="info-panel"><h2>Build resources</h2><div class="theater-actions">
         <a class="button secondary" data-route href="#demo/${p.id.toLowerCase()}">▷ Demo preview</a>
         <button class="bookmark-button" data-bookmark="${p.id}">☆ Save build</button>

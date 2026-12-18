@@ -1,7 +1,7 @@
 import {$,$$} from "./ui.js";
 export function initNavigation(){
   const nav=$(".desktop-nav"),top=$("#back-to-top"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  const sections=["projects","tutorials","shop","downloads","lab","workbench","faq","contact"];
+  const sections=["projects","news","tutorials","downloads","references","lab","workbench","faq","contact"];
   let domain="all",frame=0,last="";
   function highlight(section){
     const key=section+":"+domain;if(key===last)return;last=key;

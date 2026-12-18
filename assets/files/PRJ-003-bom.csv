@@ -1,0 +1,4 @@
+"Component","Part / value","Package","Purpose","Qty"
+"MCU","ESP32","Module","Network","1"
+"Sensor","BME280","Module","Environment","1"
+"Relay","DC relay module","Module","Switching","1"

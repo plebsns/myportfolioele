@@ -1,5 +1,5 @@
 import {$,$$,read,save} from "./ui.js";
-const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const reduced=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")||{matches:true};
 const closing=new WeakMap();
 export function closeDialog(dialog){
   if(!dialog?.open)return Promise.resolve();
@@ -47,7 +47,7 @@ export function initWorkshop(notify){
       const id=b.dataset.bookmark,old=savedBuilds(),active=old.includes(id);
       save("saved-builds",JSON.stringify(active?old.filter(x=>x!==id):[...old,id]));
       syncBookmarks();document.dispatchEvent(new Event("portfolio:bookmarks"));
-      notify(active?"Build removed from saved":"Build saved for later");
+      document.dispatchEvent(new Event("portfolio:saved"));
     }
     if(b.dataset.close)closeDialog(document.getElementById(b.dataset.close));
   });

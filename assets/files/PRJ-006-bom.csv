@@ -1,0 +1,4 @@
+"Component","Part / value","Package","Purpose","Qty"
+"Sensor","Thermistor","Probe","Temperature","2"
+"Switch","Rated MOSFET module","Module","Heater control","1"
+"Cutoff","Thermal fuse","Inline","Protection","1"

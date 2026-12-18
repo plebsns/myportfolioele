@@ -1,0 +1,8 @@
+Area,Check,Method
+Input,Verify connector polarity,Continuity with power off
+Power,Check rail resistance,Measure VIN to GND before power
+Protection,Review clamp rating,Compare with maximum input transient
+Layout,Inspect return path,Review ground plane and switching loop
+Decoupling,Check capacitor placement,Place near supply pins
+Bring-up,Limit initial current,Use a current-limited bench supply
+Firmware,Confirm safe outputs,Check enable remains low on reset

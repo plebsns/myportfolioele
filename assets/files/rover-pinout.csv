@@ -1,0 +1,8 @@
+Signal,GPIO,Direction,Logic,Notes
+PWM,25,Output,3.3V,Motor driver PWM input
+Direction,26,Output,3.3V,Forward direction
+Enable,27,Output,3.3V,Active high with external pulldown
+Encoder A,32,Input,3.3V,Rising edge count
+Encoder B,33,Input,3.3V,Direction sample
+I2C SDA,21,Bidirectional,3.3V,Pull up to 3.3V
+I2C SCL,22,Output,3.3V,Pull up to 3.3V

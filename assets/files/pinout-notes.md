@@ -1,19 +1,22 @@
-# [PLACEHOLDER] Firmware and pinout notes
+# Rover bench pinout
 
-Illustrative ESP32 interface map. Verify the actual board, strapping pins and
-peripheral configuration before connecting hardware.
+The RoverBench sketch targets an ESP32 DevKit with 3.3V logic.
 
-| Signal | Example GPIO | Check |
-| --- | --- | --- |
-| I2C SDA | GPIO21 | Pull-up voltage and bus rise time |
-| I2C SCL | GPIO22 | Clock rate and timeout recovery |
-| PWM output | GPIO18 | Driver input level and inactive state |
-| Encoder A | GPIO32 | Edge count and direction |
-| Encoder B | GPIO33 | Quadrature phase |
+| Signal | GPIO | Direction | Notes |
+| --- | --- | --- | --- |
+| PWM | 25 | Output | Motor driver input |
+| Direction | 26 | Output | Forward direction |
+| Enable | 27 | Output | Active high; fit an external pulldown |
+| Encoder A | 32 | Input | Rising-edge interrupt |
+| Encoder B | 33 | Input | Direction sample |
+| I2C SDA | 21 | Bidirectional | Pull up to 3.3V |
+| I2C SCL | 22 | Output | Pull up to 3.3V |
 
-## Bring-up checklist
+Disconnect motor power while checking the pin map. Confirm the encoder voltage and
+counts per wheel revolution. The MPU6050 address is 0x68.
 
-1. Inspect assembly and check for shorts with power disconnected.
-2. Apply a current-limited supply and measure each logic rail.
-3. Capture bus traffic and confirm the expected addresses.
-4. Enable loads only after verifying the fault and shutdown paths.
+Open the RoverBench folder in Arduino IDE with the ESP32 Arduino 3.x core.
+Keep control.cpp and control.h beside RoverBench.ino. Open the serial monitor
+at 115200 baud. ARM enables the controller after a successful IMU read, RPM sets
+the forward target, and STOP disarms it. Tune gains with the wheel restrained.
+An independent hardware enable interlock and suitable motor protection are required.

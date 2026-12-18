@@ -22,7 +22,7 @@ function render(){
       rows(["Product","Price","Stock","Actions"],state.products.map(p=>`<tr><td>${esc(p.name)}<br><small>${esc(p.sku)}</small></td><td>€${(p.price/100).toFixed(2)}</td><td>${p.digital?"Digital":p.stock? p.stock:"Sold out"}</td><td class="admin-actions">${button("Edit","edit-product",p.sku)}${deleteButton("product",p.sku)}</td></tr>`).join(""));
   }else if(tab==="activity"){
     main.innerHTML=`<h2>Demo orders</h2>${rows(["Order","Date","Items","Total"],state.orders.map(o=>`<tr><td>${esc(o.id)}</td><td>${esc(o.date)}</td><td>${esc(o.items.map(i=>i.name+" × "+i.qty).join(", "))}</td><td>€${(o.total/100).toFixed(2)}</td></tr>`).join(""))}<h2>Contact messages</h2>`+
-      rows(["Sender","Topic","Message"],state.messages.map(m=>`<tr><td>${esc(m.name)}<br>${esc(m.email)}</td><td>${esc(m.topic)}</td><td>${esc(m.message)}<br><small>${esc(m.date)}</small></td></tr>`).join(""));
+      rows(["Sender","Topic","Message"],state.messages.map(m=>`<tr><td>${esc(m.name)}<br>${esc(m.email)}</td><td>${esc(m.topic)}<br>${esc(m.subject||"General inquiry")}</td><td>${esc(m.message)}<br><small>${esc(m.date)}</small></td></tr>`).join(""));
   }else{
     const s=state.settings;
     main.innerHTML=`<h2>Site settings</h2><form id="settings-form" class="platform-form">${field("Announcement text","announcement",s.announcement)}${field("Availability badge","availability",s.availability)}<label class="check-label"><input type="checkbox" name="announcementOn" ${s.announcementOn?"checked":""}> Show announcement</label><button class="button primary">Save settings</button></form><hr>${button(confirmation==="reset"?"Confirm reset":"Reset demo data",confirmation==="reset"?"confirm-reset":"reset")}<p>Reset removes local edits, orders, messages and cart items.</p>`;
@@ -45,7 +45,7 @@ function renderEditor(main){
 }
 export function initAdmin(toast,update){
   notify=toast;refresh=update;
-  $("#open-admin").addEventListener("click",()=>{tab="overview";editing=null;confirmation=null;render();$("#admin-dialog").showModal()});
+  document.addEventListener("portfolio:admin-open",()=>{tab="overview";editing=null;confirmation=null;render()});
   document.addEventListener("click",e=>{
     const b=e.target.closest("[data-admin-tab],[data-admin-action]");if(!b)return;
     if(b.dataset.adminTab){tab=b.dataset.adminTab;editing=null;confirmation=null;render();return}

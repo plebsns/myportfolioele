@@ -8,6 +8,9 @@ import {parseRoute} from "./routes.js";
 import {state} from "./platform-store.js";
 import {entryView} from "./entry-view.js";
 import {galleryLabels,galleryDrawing} from "./case-extras.js";
+import {files,projectFiles,walkthroughs} from "./workshop-resources.js";
+import {loadSource} from "./inspection-tools.js";
+import {saveButton} from "./saved.js";
 
 export const fileIds=downloads.map(f=>f[5]);
 let requested=null,sequence=0,active=null,overviewY=null,demoTimer=null,demoTime=0;
@@ -26,7 +29,7 @@ export function openDetail(kind,id){
     overviewY=window.scrollY;
     history.pushState({portfolioDetail:true,returnHash:location.hash||"#projects"},"",hash);
   }
-  syncRoute();
+  dispatchEvent(new Event("portfolio:route"));syncRoute();
 }
 export function openProject(id){openDetail("project",id)}
 function back(){
@@ -49,6 +52,17 @@ pio device monitor -b 115200</pre></div></section>`:""}
       <a class="case-link" data-route href="#project/${n.project.toLowerCase()}">${esc(n.project)} →</a></div></aside></div>`;
 }
 function fileBody(file,id){
+  const resource=files.find(f=>f.id===id);
+  if(resource){
+    const i=files.indexOf(resource),prev=files[(i+files.length-1)%files.length],next=files[(i+1)%files.length];
+    return `<div class="theater-intro"><div class="eyebrow">DOWNLOADS / ${esc(resource.format)}</div><h1 id="theater-title" tabindex="-1">${esc(resource.title)}</h1><p>${esc(resource.description)}</p></div>
+      <div class="theater-layout"><div class="theater-main"><section class="theater-section"><h2>Release contents</h2>
+        <p>Format · ${esc(resource.format)} &nbsp; Revision · ${esc(resource.rev)}</p><p>File · ${esc(resource.path.split("/").at(-1))}</p>
+        ${resource.format==="PDF"?`<button class="button secondary" data-preview="${resource.id}">Preview document</button>`:""}
+        ${resource.id==="mount-stl"||resource.id==="mount-scad"||resource.id==="step"?'<p>Dimensions are in millimeters. Check fit and printer compensation before assembly.</p>':""}
+        <div class="theater-nav"><a class="case-link" data-route href="#file/${prev.id}">← Previous file</a><a class="case-link" data-route href="#file/${next.id}">Next file →</a></div>
+      </section></div><aside class="theater-side"><div class="info-panel"><h2>Release actions</h2><a class="button primary" href="${esc(resource.path)}" download>Download ${esc(resource.format)}</a> ${saveButton("file",resource.id)}</div></aside></div>`;
+  }
   const [title,format,rev,desc,url]=file;
   return `<div class="theater-intro"><div class="eyebrow">FILE LIBRARY / ${esc(format)}</div>
     <h1 id="theater-title" tabindex="-1">${esc(title)}</h1><p>${esc(desc)}</p></div>
@@ -68,6 +82,17 @@ function fileBody(file,id){
     </div></aside></div>`;
 }
 function demoBody(p){
+  const video=walkthroughs[p.id]||((p.video&&/^assets\/[\w./-]+$/.test(p.video))?{path:p.video,duration:p.videoDuration||24,chapters:p.videoChapters||[[0,"Overview"]]}:null);
+  if(video)return `<div class="theater-intro"><div class="eyebrow">VIDEO / ${esc(p.id)}</div>
+    <h1 id="theater-title" tabindex="-1">${esc(p.title)} walkthrough</h1><p>Chaptered illustrated video of the sample system.</p></div>
+    <div class="theater-layout"><div class="theater-main"><div class="theater-panel">
+      <video id="walkthrough-video" class="real-demo" controls playsinline preload="metadata" src="${esc(video.path)}" aria-label="Illustrated system walkthrough"></video>
+      <div class="demo-chapters">${video.chapters.map(([time,label],i)=>`<button class="button secondary small-button" data-video-time="${time}" aria-pressed="${i===0}">${timestamp(time)} · ${esc(label)}</button>`).join("")}</div>
+    </div></div><aside class="theater-side"><div class="info-panel"><h2>Walkthrough resources</h2>
+      <p>These diagrams illustrate the bring-up sequence.</p><a class="case-link" data-route href="#project/${p.id.toLowerCase()}">Open build →</a>
+      <p><a class="button secondary" href="${esc(video.path)}" download>Download video</a></p>
+      ${(p.sources||projectFiles[p.id]||[]).map(([name,path])=>`<p><a class="case-link" href="${esc(path)}" download>${esc(name)} ↓</a></p>`).join("")}
+      <a class="case-link" data-route href="#file/mount-stl">Bench mount STL →</a></div></aside></div>`;
   const frames=p.blocks.slice(0,4);
   return `<div class="theater-intro"><div class="eyebrow">DEMO / ${esc(p.id)}</div>
     <h1 id="theater-title" tabindex="-1">${esc(p.title)} demo</h1><p>Illustrated walkthrough of the sample system.</p></div>
@@ -93,7 +118,8 @@ function render(route){
     const t=state.tutorials.find(x=>x.id.toLowerCase()===route.id&&x.published);
     if(t){title=t.title;label="Tutorials";body=entryView(t)}
   }else if(route.kind==="file"){
-    const index=fileIds.indexOf(route.id);if(index>=0&&downloads[index]){title=downloads[index][0];label="Downloads";body=fileBody(downloads[index],route.id)}
+    const resource=files.find(f=>f.id===route.id),index=fileIds.indexOf(route.id);
+    if(resource||index>=0&&downloads[index]){title=resource?.title||downloads[index][0];label="Downloads";body=fileBody(downloads[index]||[],route.id)}
   }else if(route.kind==="demo"){
     const p=projectFor(route.id);if(p){title=p.title+" demo";label=p.id;body=demoBody(p)}
   }
@@ -105,6 +131,13 @@ function render(route){
     </div></header><div class="shell theater-body">${body}</div>`;
   document.title=title+" — "+profile.name+" // LAB";
   syncBookmarks();demoTime=0;
+  const video=$("#walkthrough-video");
+  if(video)video.addEventListener("timeupdate",()=>{
+    const buttons=$$("[data-video-time]");
+    let index=0;buttons.forEach((b,i)=>{if(+b.dataset.videoTime<=video.currentTime)index=i});
+    buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
+  });
+  if(route.kind==="project"){const p=projectFor(route.id),source=(p?.sources||projectFiles[p?.id])?.[0];if(source)loadSource(source[1])}
 }
 async function syncRoute(){
   const route=parse(),key=route?.key||"overview";
@@ -156,7 +189,7 @@ export function initTheater(){
     if(card&&!e.target.closest("button,a")&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
       const r=parse(card.dataset.cardRoute);if(r){openDetail(r.kind,r.id);return}
     }
-    const b=e.target.closest("[data-route],[data-theater-back],[data-system-block],[data-gallery],[data-demo-play],[data-chapter]");
+    const b=e.target.closest("[data-route],[data-theater-back],[data-system-block],[data-gallery],[data-demo-play],[data-chapter],[data-video-time]");
     if(!b)return;
     if(b.hasAttribute("data-route")){
       if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -172,8 +205,11 @@ export function initTheater(){
       visual.scrollIntoView({block:"center"});
     }
     if(b.hasAttribute("data-demo-play"))toggleDemo(b);
+    if(b.dataset.videoTime!==undefined){
+      const video=$("#walkthrough-video");if(video){video.currentTime=+b.dataset.videoTime;video.play().catch(()=>{});}
+    }
     if(b.dataset.chapter!==undefined&&active?.kind==="demo"){demoTime=chapterTimes[+b.dataset.chapter];paintDemo()}
   });
-  addEventListener("popstate",syncRoute);addEventListener("hashchange",syncRoute);
+  addEventListener("popstate",syncRoute);addEventListener("hashchange",syncRoute);addEventListener("portfolio:route",syncRoute);
   syncRoute();
 }

@@ -1,0 +1,4 @@
+"Component","Part / value","Package","Purpose","Qty"
+"Current monitor","INA219","SOIC-8","Measurement","1"
+"Protection","TVS diode","SMBJ","Transient clamp","1"
+"Input","XT60","THT","Power input","1"

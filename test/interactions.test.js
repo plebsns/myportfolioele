@@ -28,6 +28,8 @@ test("page renders and handles core controls", async () => {
   globalThis.NodeFilter={SHOW_TEXT:4};
   globalThis.MutationObserver=class { observe(){} };
   globalThis.addEventListener=()=>{};
+  globalThis.dispatchEvent=()=>true;
+  globalThis.FormData=class {get(k){return {supply:5,forward:2,current:10}[k]}};
   globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
   globalThis.matchMedia=()=>({matches:false,addEventListener(){}});
   await import("../src/app.js");

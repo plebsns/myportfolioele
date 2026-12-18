@@ -16,7 +16,14 @@ export async function previewDocument(key,notify){
   try{
     if(!docs){const r=await fetch("assets/files/documents.json");if(!r.ok)throw Error();docs=await r.json()}
     current=key;page=0;zoom=100;render();$("#document-dialog").showModal();
-  }catch{notify("Document preview unavailable. Use the PDF download link.")}
+  }catch{
+    $("#document-title").textContent=keys[key][0];
+    $("#document-page").innerHTML="<p>Preview unavailable. Download the PDF to read it locally.</p>";
+    $("#document-page-count").textContent="PDF";$("#document-zoom").textContent="—";
+    $("#doc-download").href=keys[key][1];
+    for(const id of ["#doc-prev","#doc-next","#doc-in","#doc-out"])$(id).disabled=true;
+    $("#document-dialog").showModal();
+  }
 }
 export function initDocuments(notify){
   document.addEventListener("click",e=>{

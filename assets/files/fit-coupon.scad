@@ -1,4 +1,4 @@
-// [PLACEHOLDER] Sample fit coupon. Measure before using in a real assembly.
+// Parametric fit coupon. Measure printed bores before selecting an insert fit.
 // Units are millimeters. Adjust for printer and insert manufacturer guidance.
 hole_d = 3.2;
 thickness = 4;

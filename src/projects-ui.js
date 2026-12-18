@@ -3,15 +3,19 @@ import {illustration} from "./art.js";
 import {buildState} from "./build-status.js";
 import {isSaved,savedBuilds} from "./workshop.js";
 import {$,$$,escape,t,icon,status} from "./ui.js";
-let filter="all",query="",sort="featured",view="grid";
+import {buildKinds} from "./workshop-resources.js";
+let filter="all",query="",sort="featured",view="grid",kind="All";
+const projectKind=p=>p.status==="VERIFIED"?"Finished":buildKinds[p.id]==="Finished"?"In Progress":buildKinds[p.id]||"In Progress";
 const matchesDomain = (p,f) => f==="all" || (f==="saved"?isSaved(p.id):f==="progress"?p.status==="WIP"||p.status==="ACTIVE":p.domains.includes(f));
 export function renderFilters() {
+  const kinds=["All","Finished","In Progress","Experiment","Test Print"];
+  $("#status-filters").innerHTML=kinds.map(k=>`<button class="filter-pill ${kind===k?"selected":""}" data-build-kind="${k}" aria-pressed="${kind===k}">${k}</button>`).join("");
   const options=[["all",t("all")],...domains.map((d,i)=>[d,t("domains")[i]]),["progress",t("progress")],["saved","Saved"]];
   $("#filters").innerHTML=options.map(([id,label])=>`<button class="filter" data-filter="${escape(id)}" aria-pressed="${filter===id}">${escape(label)} <b>${projects.filter(p=>matchesDomain(p,id)).length}</b></button>`).join("");
 }
 function visibleProjects() {
   const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  return projects.filter(p=>matchesDomain(p,filter)&&words.every(w=>[p.id,p.title,p.summary,p.rev,p.status,...p.tags,...p.domains,...p.specs.flat()].join(" ").toLowerCase().includes(w)))
+  return projects.filter(p=>matchesDomain(p,filter)&&(kind==="All"||projectKind(p)===kind||kind==="In Progress"&&p.status!=="VERIFIED")&&words.every(w=>[p.id,p.title,p.summary,p.rev,p.status,...p.tags,...p.domains,...p.specs.flat()].join(" ").toLowerCase().includes(w)))
     .sort((a,b)=>sort==="newest"?b.year-a.year||a.id.localeCompare(b.id):sort==="complexity"?b.complexity-a.complexity||b.rev.localeCompare(a.rev):a.id.localeCompare(b.id));
 }
 
@@ -36,6 +40,7 @@ export function selectDomain(v){filter=v;renderFilters();renderProjects();docume
 export function refreshSaved(){renderFilters();if(filter==="saved")renderProjects()}
 export function initProjects(){
   renderFilters();renderProjects();
+  $("#status-filters").addEventListener("click",e=>{const b=e.target.closest("[data-build-kind]");if(b){kind=b.dataset.buildKind;renderFilters();renderProjects()}});
   $("#project-search").addEventListener("input",e=>{query=e.target.value;renderProjects()});
   $("#sort").addEventListener("change",e=>{sort=e.target.value;renderProjects()});
   for(const [id,v] of [["grid-view","grid"],["table-view","table"]]) $("#"+id).addEventListener("click",()=>{

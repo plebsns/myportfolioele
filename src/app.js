@@ -9,6 +9,11 @@ import {benchStage,stageNames} from "./build-status.js";
 import {localize,watchLocale} from "./locale.js";
 import {initPlatform,saveContact} from "./platform-ui.js";
 import {state as platformState} from "./platform-store.js";
+import {files} from "./workshop-resources.js";
+import {saveButton} from "./saved.js";
+import {initViews,goView} from "./views.js";
+import {initLabTools} from "./lab-tools.js";
+import {initInspectionTools} from "./inspection-tools.js";
 
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const scheme=matchMedia("(prefers-color-scheme: dark)");
@@ -61,7 +66,6 @@ function renderConsole(){
 }
 function chooseView(id){
   view=views.some(v=>v[0]===id)?id:"home";$("#console-results").innerHTML="";$("#inspect-input").value="";renderConsole();
-  toast("Showing "+(views.find(v=>v[0]===view)?.[2]||"Home"));
   if(view==="bench") $("#console-results").innerHTML=bench.map(([title,status,,next,id])=>`<h3>${esc(title)} · ${esc(status)}</h3><p>${esc(next)}</p><button data-open="${esc(id)}">Open case study →</button>`).join("");
   if(view==="builds") $("#console-results").innerHTML=`<h3>Project index</h3><p>Browse the six sample case studies and their revision logs.</p><button data-jump-builds>Go to builds →</button>`;
 }
@@ -139,8 +143,8 @@ function renderContent(){
   $("#tile-band").innerHTML=Array.from({length:96},(_,i)=>`<i style="opacity:${(.55+(i%7)*.065).toFixed(2)}"></i>`).join("");
   $("#metric-stack").innerHTML=highlightMetrics.map(([n,label])=>`<article class="metric-tile"><strong data-number="${esc(n)}">${esc(n)}</strong><span class="metric-caption">${esc(label)}</span></article>`).join("");
   renderQuote();renderConsole();
-  $("#download-list").innerHTML=downloads.map(([title,format,rev,desc],i)=>`<article class="download-card" data-reveal data-card-route="#file/${fileIds[i]}"><span class="file-tag">${esc(format)} / ${esc(rev)}</span><h3>${esc(title)}</h3><p>${esc(desc)}</p><a class="case-link" data-route href="#file/${fileIds[i]}">Inspect release →</a>
-    ${fileIds[i]==="cv"||fileIds[i]==="pinout"?`<button class="case-link" data-preview="${fileIds[i]}">Preview PDF</button>`:""}</article>`).join("");
+  $("#download-list").innerHTML=files.map(f=>`<article class="download-card" data-reveal data-card-route="#file/${f.id}"><span class="file-tag">${esc(f.format)} / ${esc(f.rev)}</span><h3>${esc(f.title)}</h3><p>${esc(f.description)}</p><a class="case-link" data-route href="#file/${f.id}">Inspect release →</a>
+    ${f.format==="PDF"?`<button class="case-link" data-preview="${f.id}">Preview PDF</button>`:""} ${saveButton("file",f.id)}</article>`).join("");
   $("#lab-content").innerHTML=`<div class="lab-grid">${lab.map(([title,...lines])=>`<article class="info-panel" data-reveal><h3>${esc(title)}</h3>${lines.map(l=>`<p>${esc(l)}</p>`).join("")}</article>`).join("")}</div><div class="info-panel inventory"><h3>Instrument inventory</h3><div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Model / specification</th></tr></thead><tbody>${equipment.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
   $("#bench-content").innerHTML=bench.filter(b=>projects.some(p=>p.id===b[4])).map(([title,state,date,next,id])=>`<article class="info-panel" data-reveal><span class="status wip">${esc(state)}</span><h3>${esc(title)}</h3><div class="bench-date">UPDATED ${esc(date)}</div><p>${esc(next)}</p>
     <div class="bench-stages" aria-label="Build stage">${stageNames.map(s=>`<span class="${benchStage[id]===s?"current":""}">${s}</span>`).join("")}</div><button class="case-link" data-open="${esc(id)}">${esc(id)} →</button></article>`).join("");
@@ -148,27 +152,29 @@ function renderContent(){
   $("#faq-list").innerHTML=faqs.map(([q,a])=>`<details class="faq-item"><summary>${esc(q)}</summary><div class="faq-answer"><div><p>${esc(a)}</p></div></div></details>`).join("");
   $("#contact-content").innerHTML=`<p>For hardware roles, collaboration or a prototype brief, save a message to the demo workshop inbox.</p><div class="contact-actions"><button class="button primary" data-contact>Prepare message →</button><button class="button secondary" data-copy>${icon("copy")} ${esc(t("copy"))}</button>${Object.entries(profile.links).filter(([,v])=>/^https?:\/\//.test(v)||/^assets\/[\w./-]+\.pdf$/i.test(v)).map(([k,v])=>`<a class="button secondary" href="${esc(v)}" target="_blank" rel="noopener noreferrer">${icon(k)} ${esc(k)}</a>`).join("")}</div>`;
   const columns=[
-    ["Portfolio",[["Interactive lab","#interactive-lab"],["Selected builds","#projects"],["About","#about"]]],
+    ["Portfolio",[["Interactive lab","#interactive-lab"],["Selected builds","#projects"],["News","#news"],["Tutorials","#tutorials"]]],
     ["Hardware domains",[["PCB & Electronics","#projects","PCB & Electronics"],["Robotics","#projects","Robotics"],["3D & CAD","#projects","3D Printing & CAD"]]],
-    ["Downloads & Docs",[["File library","#downloads"],["Lab equipment","#lab"],["FAQ","#faq"]]],
-    ["Connect",[["Contact","#contact"]]]
+    ["Downloads & Docs",[["File library","#downloads"],["Pinouts & parts","#references"],["Lab equipment","#lab"],["FAQ","#faq"]]],
+    ["Connect",[["Contact","#contact"],["Shop","#view/shop"],["Saved Bench","#view/saved"]]]
   ];
   const social=Object.entries(profile.links).filter(([k])=>k!=="CV").map(([k,v])=>/^https?:\/\//.test(v)
     ?`<a class="social-link" href="${esc(v)}" target="_blank" rel="noopener noreferrer">${icon(k)} ${esc(k)}</a>`
     :"").join("");
   $("#footer-columns").innerHTML=columns.map(([title,links])=>`<div><h3>${esc(title)}</h3>${links.map(([l,url,d])=>`<a href="${esc(url)}"${d?` data-domain="${esc(d)}"`:""}>${esc(l)}</a>`).join("")}${title==="Connect"?social:""}</div>`).join("");
   $("#footer-owner").textContent=`© ${new Date().getFullYear()} ${profile.name} · site-v2.0.0`;
-  $("#mobile-nav").innerHTML=[["Projects","#projects"],["Tutorials & Articles","#tutorials"],["Downloads","#downloads"],["Shop","#shop"],["Lab & Bench","#lab"],["FAQ","#faq"],["Contact","#contact"]].map(([l,u])=>'<a href="'+u+'" data-menu-link>'+esc(l)+'</a>').join("")+'<button data-mobile-cart>Cart</button><button data-mobile-admin>Demo admin</button>';
+  $("#mobile-nav").innerHTML=[["Projects","#projects"],["News","#news"],["Tutorials","#tutorials"],["Downloads","#downloads"],["FAQ","#faq"],["Contact","#contact"],["Shop","#view/shop"],["Saved Bench","#view/saved"],["Admin","#view/admin"]].map(([l,u])=>'<a href="'+u+'" data-menu-link>'+esc(l)+'</a>').join("")+'<button data-mobile-tools>Lab tools</button>';
   $("#footer-language").value=lang;document.documentElement.lang=lang;
   reveal();
 }
 function paletteList(){
   return [
-    ...[["Interactive lab","interactive-lab"],["Projects","projects"],["Tutorials & Articles","tutorials"],["Shop","shop"],["Downloads","downloads"],["Lab","lab"],["Workbench","workbench"],["FAQ","faq"],["Contact","contact"]].map(([label,id])=>({label,kind:"Section",run:()=>location.hash=id})),
+    ...[["Interactive lab","interactive-lab"],["Projects","projects"],["News","news"],["Tutorials & Articles","tutorials"],["Downloads","downloads"],["Lab","lab"],["Workbench","workbench"],["FAQ","faq"],["Contact","contact"]].map(([label,id])=>({label,kind:"Section",run:()=>location.hash=id})),
+    {label:"Shop",kind:"View",run:()=>goView("shop")},{label:"Saved Bench",kind:"View",run:()=>goView("saved")},
+    {label:"Lab tools",kind:"Tool",run:()=>$("#tools-dialog").showModal()},
     ...projects.map(p=>({label:p.title,kind:p.id,terms:p.tags.join(" "),run:()=>openProject(p.id)})),
     ...notes.map(n=>({label:n.title,kind:"Note",terms:n.terms,run:()=>openDetail("note",n.id)})),
     ...platformState.tutorials.filter(t=>t.published).map(t=>({label:t.title,kind:t.category,terms:t.summary,run:()=>openDetail("tutorial",t.id)})),
-    ...platformState.products.map(p=>({label:p.name,kind:"Shop",terms:p.sku,run:()=>location.hash="shop"})),
+    ...platformState.products.map(p=>({label:p.name,kind:"Shop",terms:p.sku,run:()=>goView("product/"+p.sku.toLowerCase())})),
     {label:"Toggle theme",kind:"Theme",run:()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark")},
     {label:"Use system theme",kind:"Theme",run:()=>setTheme("system")},
     {label:t("copy"),kind:"Action",run:copyEmail}
@@ -195,7 +201,6 @@ $("#lab-rules").addEventListener("change",e=>{
   const id=e.target.dataset.labRule;if(!id)return;
   rules[id]=e.target.checked;save("lab-rules",JSON.stringify(rules));
   $("#console-results").innerHTML="";renderConsole();
-  toast((e.target.checked?"Included ":"Hidden ")+(labRules.find(r=>r.id===id)?.label||id));
 });
 $("#quote-prev").addEventListener("click",()=>{quote=(quote+quotes.length-1)%quotes.length;renderQuote()});
 $("#quote-next").addEventListener("click",()=>{quote=(quote+1)%quotes.length;renderQuote()});
@@ -215,17 +220,17 @@ $("#announcement-open").addEventListener("click",()=>projects.some(p=>p.id==="PR
 for(const id of ["pause-stack","pause-console"]) $("#"+id).addEventListener("click",()=>setMotion(!paused));
 $("#mascot").addEventListener("click",()=>{
   if(!paused&&!reduced.matches){$("#mascot").classList.remove("waving");void $("#mascot").offsetWidth;$("#mascot").classList.add("waving")}
-  toast("Lab bot says hello");
 });
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,a");
   if(!b){const card=e.target.closest(".project-card");if(card)openProject(card.querySelector("[data-open]").dataset.open);return}
   const d=b.dataset;
+  if(b.hasAttribute("data-mobile-tools")){closeDialog($("#menu-dialog")).then(()=>$("#tools-dialog").showModal());return}
   if(b.hasAttribute("data-mobile-cart")||b.hasAttribute("data-mobile-admin")){
     closeDialog($("#menu-dialog")).then(()=>$(b.hasAttribute("data-mobile-cart")?"#open-cart":"#open-admin").click());return;
   }
   if(d.open)openProject(d.open);
-  if(d.filter!==undefined){selectDomain(d.filter);$$("[data-filter]").find(x=>x.dataset.filter===d.filter)?.focus();toast("Build filter · "+d.filter)}
+  if(d.filter!==undefined){selectDomain(d.filter);$$("[data-filter]").find(x=>x.dataset.filter===d.filter)?.focus()}
   if(d.domain!==undefined){selectDomain(d.domain);$$(".nav-group[open]").forEach(x=>x.open=false)}
   if(d.view)chooseView(d.view);
   if(d.session)showSession(d.session);
@@ -234,10 +239,16 @@ document.addEventListener("click",e=>{
   if(d.query){$("#inspect-input").value=d.query;searchNotes(d.query)}
   if(d.quote!==undefined){quote=+d.quote;renderQuote()}
   if(d.command!==undefined)runCommand(+d.command);
-  if(d.download)toast("Download started · "+d.download);
   if(b.hasAttribute("data-jump-builds"))location.hash="projects";
   if(b.hasAttribute("data-copy"))copyEmail();
-  if(b.hasAttribute("data-contact")){$("#contact-form").hidden=false;$("#form-confirmation").hidden=true;$("#contact-dialog").showModal()}
+  if(b.hasAttribute("data-contact")){
+    $("#contact-form").hidden=false;$("#form-confirmation").hidden=true;
+    $("#inquiry-target").innerHTML='<option value="General inquiry">General inquiry</option>'+
+      '<optgroup label="Projects">'+projects.map(p=>'<option>'+esc(p.id+" · "+p.title)+'</option>').join("")+'</optgroup>'+
+      '<optgroup label="Tutorials">'+platformState.tutorials.filter(t=>t.published).map(t=>'<option>'+esc(t.title)+'</option>').join("")+'</optgroup>'+
+      '<optgroup label="Shop items">'+platformState.products.map(p=>'<option>'+esc(p.name)+'</option>').join("")+'</optgroup>';
+    $("#contact-dialog").showModal();
+  }
   if(b.hasAttribute("data-menu-link"))closeDialog($("#menu-dialog"));
 });
 document.addEventListener("keydown",e=>{
@@ -251,9 +262,6 @@ document.addEventListener("keydown",e=>{
     renderPalette();$$(".palette-option")[commandIndex]?.scrollIntoView({block:"nearest"});
   }
 });
-$("#faq-list").addEventListener("toggle",e=>{
-  if(e.target.matches(".faq-item")&&e.target.open)toast("FAQ expanded");
-},true);
 $("#contact-form").addEventListener("submit",e=>{
   e.preventDefault();const form=e.currentTarget,fields=new FormData(form);
   const errors={name:!String(fields.get("name")).trim()?"Enter your name.":"",
@@ -283,6 +291,7 @@ if(read("announcement-dismissed","false")==="true")$("#announcement").hidden=tru
 initProjects();renderContent();watchLocale();
 initWorkshop(toast);initNavigation();initTheater();
 initPlatform(toast,()=>{renderFilters();renderProjects();renderContent()});
+initViews();initLabTools();initInspectionTools();
 function updateClock(){
   const now=new Date(),parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Prague",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"}).format(now);
   const hour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Prague",hour:"numeric",hourCycle:"h23"}).format(now));

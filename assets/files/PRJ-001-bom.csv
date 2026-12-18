@@ -1,0 +1,4 @@
+"Component","Part / value","Package","Purpose","Qty"
+"MCU","ESP32","Module","Control","1"
+"Motor driver","Dual H-bridge","SMD","Motor power","2"
+"Range sensor","ToF module","Module","Obstacle sensing","1"

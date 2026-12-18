@@ -1,0 +1,53 @@
+[hidden] {display:none!important}
+.shop-pill {min-height:34px!important;padding:5px 14px!important;border-radius:999px!important;background:var(--bg-card-alt);color:var(--accent-logic);border:1px solid var(--border-hairline)}
+.shop-pill:hover {background:var(--bg-hover)}
+.standalone-view {background:var(--bg-page);color:var(--text-ink)}
+dialog.admin-dialog {width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:24px;border:0;border-radius:0}
+.admin-dialog .dialog-head {position:sticky;top:-24px;z-index:3;background:var(--bg-page);padding:12px 0;border-bottom:1px solid var(--border-hairline)}
+.admin-layout {max-width:1280px;margin:20px auto}
+.activity-panel {border:1px solid var(--border-hairline);border-radius:20px;background:var(--bg-card);padding:20px;margin:18px 0}
+.activity-panel h3,.activity-panel p {margin:0 0 8px}
+.activity-panel p {color:var(--text-sub)}
+.activity-grid {display:grid;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;grid-auto-flow:column;gap:4px;overflow-x:auto;padding:6px 2px 10px}
+.activity-cell {width:12px;height:12px;border:1px solid var(--border-strong);border-radius:3px;padding:0;background:var(--bg-card-alt)}
+.activity-cell.level-1 {background:#527b61;border-color:#527b61}
+.activity-cell.level-2 {background:#76ac81;border-color:#76ac81}
+.activity-cell.level-3 {background:#a5d6a5;border-color:#a5d6a5}
+.activity-cell:hover,.activity-cell:focus-visible {outline:2px solid var(--focus);outline-offset:1px}
+.learning-filters,.layer-controls,.source-tabs {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+.learning-filters label,.shop-search {color:var(--text-sub);font-size:13px}
+.learning-filters select,.shop-search input {border:1px solid var(--border-hairline);background:var(--bg-card);color:var(--text-ink);padding:7px 10px;border-radius:10px}
+.shop-search {display:grid;gap:5px;max-width:420px;margin:12px 0}
+.layer-controls label {display:flex;gap:5px;align-items:center;background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:20px;padding:5px 10px;font-size:13px}
+.layer-board {width:100%;height:auto;border-radius:14px;background:#172a27}
+.source-tabs [aria-pressed="true"] {border-color:var(--accent-pass)}
+.ambient-pill {display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border-soft);border-radius:999px;padding:3px 9px;color:var(--text-sub);font-size:12px}
+.ambient-wave {font-style:normal;color:var(--accent-pcb)}
+.ambient-on .ambient-wave {animation:ambient-wave 1.8s ease-in-out infinite alternate}
+@keyframes ambient-wave {to{transform:scaleY(1.5);opacity:.65}}
+.platform-card {position:relative}
+.platform-card .bookmark-button,.download-card .bookmark-button {font-size:12px}
+.platform-card:hover,.download-card:hover {border-color:var(--accent-pcb)}
+.platform-card::before,.download-card::before {pointer-events:none}
+#mobile-nav button {padding:10px;text-align:left;border:1px solid var(--border-hairline);border-radius:10px}
+@media(min-width:1101px) {
+  .header-inner {gap:12px}
+  .desktop-nav {gap:clamp(10px,1.4vw,20px)}
+  .header-actions {gap:6px}
+}
+@media(max-width:480px) {.header-actions {gap:5px}.header-actions .shop-pill {padding:4px 8px!important}.header-actions .search-trigger {padding:0 6px}}
+@media(max-width:600px) {
+  .header-actions #open-tools,.header-actions #open-saved,.header-actions #open-admin {display:none}
+}
+body:has(.admin-dialog[open]) {overflow:hidden}
+@media(prefers-reduced-motion:reduce) {.ambient-on .ambient-wave {animation:none}}
+@media print {
+  :root,[data-theme] {color-scheme:light;--bg-page:#fff;--bg-card:#fff;--bg-card-alt:#fff;--text-ink:#111;--text-sub:#333;--border-hairline:#ccc}
+  .site-header,.announcement,.stack-strip,.hero-actions,.signal-shell,.back-to-top,.toast,.site-footer,.pause-button,.ambient-pill,.source-tabs,.copy-mini,.theater-back,.layer-controls {display:none!important}
+  body:has(#theater-dialog[open]) > :not(#theater-dialog) {display:none!important}
+  #theater-dialog[open] {display:block!important;position:static!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;background:white!important;color:#111!important}
+  #theater-dialog .theater-header {position:static;background:white!important}
+  .theater-layout {display:block!important}
+  .theater-section,.info-panel,.platform-card {break-inside:avoid}
+  dialog::backdrop {display:none!important}
+}
